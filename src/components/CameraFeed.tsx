@@ -90,14 +90,19 @@ function parseStreamUrl(rawValue: string): StreamUrlParseResult {
     };
   }
 
+  // Camera appliances are commonly addressed as `ip:port/video`; default the
+  // missing scheme to http:// so operators do not have to add it manually.
+  const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed);
+  const candidate = hasScheme ? trimmed : `http://${trimmed}`;
+
   let url: URL;
   try {
-    url = new URL(trimmed);
+    url = new URL(candidate);
   } catch {
     return {
       ok: false,
       message:
-        'URL stream tidak valid. Gunakan alamat lengkap, misalnya https://contoh.com/kamera.mp4.',
+        'URL stream tidak valid. Gunakan alamat lengkap, misalnya http://192.168.1.10:8080/video.',
     };
   }
 
@@ -108,7 +113,95 @@ function parseStreamUrl(rawValue: string): StreamUrlParseResult {
     };
   }
 
+  if (!url.hostname) {
+    return {
+      ok: false,
+      message:
+        'URL stream tidak valid. Gunakan alamat lengkap, misalnya http://192.168.1.10:8080/video.',
+    };
+  }
+
+  // The WHATWG parser tolerates stray characters by percent-encoding them into
+  // the host (e.g. `cont oh` -> `cont%20oh`), which is never a real appliance.
+  const hostForValidation = url.hostname.replace(/^\[|\]$/g, '');
+  const isIpv6 = url.hostname.startsWith('[');
+  const isValidHost = isIpv6
+    ? /^[0-9a-fA-F:.]+$/.test(hostForValidation)
+    : /^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*$/.test(
+        hostForValidation
+      );
+
+  if (!isValidHost) {
+    return {
+      ok: false,
+      message:
+        'URL stream tidak valid. Periksa alamat host/IP, misalnya http://192.168.1.10:8080/video.',
+    };
+  }
+
   return { ok: true, url };
+}
+
+const STREAM_API_KEY_PARAM = 'X-Api-Key';
+const STREAM_API_KEY_PATTERN = /^[A-Za-z0-9._~-]+$/;
+
+type StreamApiKeyParseResult =
+  | { ok: true; value: string }
+  | { ok: false; message: string };
+
+function toSearchParams(value: string) {
+  try {
+    return new URL(value).searchParams;
+  } catch {
+    return null;
+  }
+}
+
+function parseStreamApiKey(rawValue: string): StreamApiKeyParseResult {
+  const trimmed = rawValue.trim();
+
+  if (!trimmed) {
+    // Empty means "stream without API key"; WP-02 behaviour must stay intact.
+    return { ok: true, value: '' };
+  }
+
+  if (!STREAM_API_KEY_PATTERN.test(trimmed)) {
+    return {
+      ok: false,
+      message:
+        'Token API hanya boleh berisi huruf, angka, dan karakter . _ ~ - tanpa spasi.',
+    };
+  }
+
+  return { ok: true, value: trimmed };
+}
+
+// <video>/<img> cannot send custom headers, so the API key travels as a query
+// parameter named after the appliance's X-Api-Key header.
+function buildStreamMediaUrl(url: URL, apiKey: string) {
+  const mediaUrl = new URL(url.href);
+
+  if (apiKey) {
+    mediaUrl.searchParams.set(STREAM_API_KEY_PARAM, apiKey);
+  } else {
+    mediaUrl.searchParams.delete(STREAM_API_KEY_PARAM);
+  }
+
+  return mediaUrl.href;
+}
+
+function redactStreamUrl(rawUrl: string) {
+  try {
+    const url = new URL(rawUrl);
+
+    if (url.searchParams.has(STREAM_API_KEY_PARAM)) {
+      url.searchParams.set(STREAM_API_KEY_PARAM, '***');
+    }
+
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
 function hasStreamCredentials(url: URL) {
@@ -141,10 +234,10 @@ function getStreamErrorMessage(streamUrl: string) {
     : baseMessage;
 }
 
-function persistStreamUrl(url: URL) {
+function persistStreamUrl(url: URL, hasApiKey: boolean) {
   try {
-    // Credential-bearing URLs stay in memory for the active session only.
-    if (hasStreamCredentials(url)) {
+    // Credential-bearing URLs and API-key sessions stay in memory only.
+    if (hasStreamCredentials(url) || hasApiKey || url.searchParams.has(STREAM_API_KEY_PARAM)) {
       window.localStorage.removeItem(STREAM_URL_STORAGE_KEY);
       return;
     }
@@ -197,6 +290,10 @@ export function CameraFeed({
   const [retryGeneration, setRetryGeneration] = useState(0);
   const [streamUrlInput, setStreamUrlInput] = useState('');
   const [activeStreamUrl, setActiveStreamUrl] = useState('');
+  const [streamApiKeyInput, setStreamApiKeyInput] = useState('');
+  const [activeStreamApiKey, setActiveStreamApiKey] = useState('');
+  const [isStreamApiKeyVisible, setIsStreamApiKeyVisible] = useState(false);
+  const [streamApiKeyError, setStreamApiKeyError] = useState<string | null>(null);
   const [streamInputError, setStreamInputError] = useState<string | null>(null);
   const [streamError, setStreamError] = useState<string | null>(null);
   const [isStreamLoading, setIsStreamLoading] = useState(false);
@@ -211,6 +308,12 @@ export function CameraFeed({
     : null;
 
   const streamFormat = activeStreamUrl ? getStreamFormat(activeStreamUrl) : null;
+
+  // The API key only lives in memory; the media element receives it as a query
+  // parameter because <video>/<img> cannot send custom request headers.
+  const streamMediaUrl = activeStreamUrl
+    ? buildStreamMediaUrl(new URL(activeStreamUrl), activeStreamApiKey)
+    : '';
 
   const releaseActiveStream = useCallback(() => {
     stopMediaStream(streamRef.current);
@@ -362,8 +465,15 @@ export function CameraFeed({
       return;
     }
 
+    const storedParams = toSearchParams(storedUrl);
     const parsed = parseStreamUrl(storedUrl);
-    if (!parsed.ok || hasStreamCredentials(parsed.url)) {
+    if (
+      !parsed.ok ||
+      !storedParams ||
+      hasStreamCredentials(parsed.url) ||
+      storedParams.has(STREAM_API_KEY_PARAM) ||
+      parsed.url.searchParams.has(STREAM_API_KEY_PARAM)
+    ) {
       try {
         window.localStorage.removeItem(STREAM_URL_STORAGE_KEY);
       } catch {
@@ -374,6 +484,9 @@ export function CameraFeed({
 
     setStreamUrlInput(parsed.url.href);
     setActiveStreamUrl(parsed.url.href);
+    // A restored URL never restores an API key; the operator must retype it.
+    setStreamApiKeyInput('');
+    setActiveStreamApiKey('');
   }, []);
 
   useEffect(() => {
@@ -393,6 +506,12 @@ export function CameraFeed({
   const handleStreamSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    const apiKeyResult = parseStreamApiKey(streamApiKeyInput);
+    if (!apiKeyResult.ok) {
+      setStreamApiKeyError(apiKeyResult.message);
+      return;
+    }
+
     const parsed = parseStreamUrl(streamUrlInput);
     if (!parsed.ok) {
       setStreamInputError(parsed.message);
@@ -400,12 +519,14 @@ export function CameraFeed({
     }
 
     setStreamInputError(null);
+    setStreamApiKeyError(null);
     setStreamError(null);
     setIsStreamLoading(true);
     setStreamUrlInput(parsed.url.href);
     setActiveStreamUrl(parsed.url.href);
+    setActiveStreamApiKey(apiKeyResult.value);
     setStreamRetryGeneration((generation) => generation + 1);
-    persistStreamUrl(parsed.url);
+    persistStreamUrl(parsed.url, Boolean(apiKeyResult.value));
   };
 
   const retryStream = () => {
@@ -426,6 +547,11 @@ export function CameraFeed({
   const handleStreamError = () => {
     setIsStreamLoading(false);
     setStreamError(getStreamErrorMessage(activeStreamUrl));
+    // Diagnostic only: the URL is redacted so the API key never reaches the console.
+    const redactedUrl = redactStreamUrl(streamMediaUrl);
+    if (redactedUrl) {
+      console.warn('[CameraFeed] Gagal memuat media stream:', redactedUrl);
+    }
   };
 
   const sourceStatusLabel =
@@ -434,7 +560,9 @@ export function CameraFeed({
       : sourceMode === 'on-device'
         ? 'On-device'
         : activeStreamUrl
-          ? `Stream (${streamFormat === 'video' ? 'Video' : 'MJPEG/Gambar'})`
+          ? `Stream (${streamFormat === 'video' ? 'Video' : 'MJPEG/Gambar'})${
+              activeStreamApiKey ? ' · Token' : ''
+            }`
           : 'Stream (belum ada URL)';
 
   const selectFacingMode = (nextFacingMode: CameraFacingMode) => {
@@ -576,7 +704,7 @@ export function CameraFeed({
                   setStreamInputError(null);
                 }
               }}
-              placeholder="https://contoh.com/kamera.mp4"
+              placeholder="192.168.1.10:8080/video"
               aria-invalid={Boolean(streamInputError)}
               aria-describedby="stream-url-help"
               className={cn(
@@ -586,12 +714,65 @@ export function CameraFeed({
                   : 'border-slate-300 dark:border-slate-700'
               )}
             />
+
+            <label
+              htmlFor="stream-api-key"
+              className="mt-2 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Token API (opsional)
+            </label>
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                id="stream-api-key"
+                type={isStreamApiKeyVisible ? 'text' : 'password'}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                value={streamApiKeyInput}
+                onChange={(event) => {
+                  setStreamApiKeyInput(event.target.value);
+                  if (streamApiKeyError) {
+                    setStreamApiKeyError(null);
+                  }
+                }}
+                placeholder="Kosongkan bila stream tanpa autentikasi"
+                aria-invalid={Boolean(streamApiKeyError)}
+                aria-describedby="stream-api-key-help"
+                className={cn(
+                  'block w-full min-w-0 rounded-lg border bg-white px-3 py-1.5 text-xs text-slate-800 dark:bg-slate-800 dark:text-slate-100',
+                  streamApiKeyError
+                    ? 'border-rose-400 dark:border-rose-500'
+                    : 'border-slate-300 dark:border-slate-700'
+                )}
+              />
+              <button
+                type="button"
+                onClick={() => setIsStreamApiKeyVisible((visible) => !visible)}
+                aria-pressed={isStreamApiKeyVisible}
+                aria-label={
+                  isStreamApiKeyVisible ? 'Sembunyikan token API' : 'Tampilkan token API'
+                }
+                className="shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                {isStreamApiKeyVisible ? 'Sembunyikan' : 'Tampilkan'}
+              </button>
+            </div>
+
             {streamInputError && (
               <p
                 role="alert"
                 className="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
               >
                 {streamInputError}
+              </p>
+            )}
+            {streamApiKeyError && (
+              <p
+                role="alert"
+                className="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+              >
+                {streamApiKeyError}
               </p>
             )}
             <p
@@ -601,6 +782,14 @@ export function CameraFeed({
               Format .mp4, .webm, dan .m3u8 dirender sebagai video (HLS hanya pada browser
               dengan dukungan native); format lain dirender sebagai MJPEG/gambar. Stream HTTP
               dapat diblokir pada halaman HTTPS.
+            </p>
+            <p
+              id="stream-api-key-help"
+              className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"
+            >
+              Token dikirim sebagai parameter <code>X-Api-Key</code> karena elemen video/gambar
+              tidak dapat mengirim header kustom. Token hanya disimpan di memori sesi ini, tidak
+              dipersist, dan hilang saat halaman dimuat ulang.
             </p>
           </div>
 
@@ -670,8 +859,8 @@ export function CameraFeed({
           <div className="absolute inset-0 bg-slate-900">
             {activeStreamUrl && streamFormat === 'video' && (
               <video
-                key={`stream-video-${streamRetryGeneration}-${activeStreamUrl}`}
-                src={activeStreamUrl}
+                key={`stream-video-${streamRetryGeneration}-${activeStreamUrl}-${activeStreamApiKey}`}
+                src={streamMediaUrl}
                 autoPlay
                 playsInline
                 muted
@@ -687,8 +876,8 @@ export function CameraFeed({
 
             {activeStreamUrl && streamFormat === 'image' && (
               <img
-                key={`stream-image-${streamRetryGeneration}-${activeStreamUrl}`}
-                src={activeStreamUrl}
+                key={`stream-image-${streamRetryGeneration}-${activeStreamUrl}-${activeStreamApiKey}`}
+                src={streamMediaUrl}
                 alt="Tampilan stream kamera"
                 onLoad={handleStreamLoad}
                 onError={handleStreamError}
