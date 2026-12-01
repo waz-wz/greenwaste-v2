@@ -3,115 +3,110 @@
 import React from 'react';
 import Image from 'next/image';
 import {
-  Activity,
-  SlidersHorizontal,
+  Sparkles,
+  Hand,
   Power,
   RotateCcw,
-  Play,
-  Pause,
+  Sun,
+  Moon,
 } from 'lucide-react';
-import { SystemTelemetry, SystemMode } from '@/types';
+import { SystemMode } from '@/types';
 import { cn } from '@/lib/utils';
 
 interface NavbarProps {
-  telemetry: SystemTelemetry;
   mode: SystemMode;
   onToggleMode: () => void;
   isEmergencyStopped: boolean;
   onEmergencyStop: () => void;
   onResetEmergency: () => void;
-  isPaused: boolean;
-  onTogglePause: () => void;
+  isDark: boolean;
+  onToggleTheme: () => void;
 }
 
 export function Navbar({
-  telemetry,
   mode,
   onToggleMode,
   isEmergencyStopped,
   onEmergencyStop,
   onResetEmergency,
-  isPaused,
-  onTogglePause,
+  isDark,
+  onToggleTheme,
 }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0d131f]/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3 transition-colors">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 transition-colors">
+      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         {/* Brand & Logo */}
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md shadow-emerald-500/10 flex-shrink-0 bg-emerald-500">
+          <div className="relative w-11 h-11 rounded-2xl overflow-hidden shadow-sm border border-emerald-200 dark:border-emerald-800 flex-shrink-0 bg-emerald-500">
             <Image
               src="/logo.jpg"
-              alt="GreenWaste Logo"
-              width={40}
-              height={40}
+              alt="Logo GreenWaste"
+              width={44}
+              height={44}
               className="w-full h-full object-cover"
               priority
             />
           </div>
           <div>
-            <h1 className="font-bold text-lg text-white tracking-tight">
+            <h1 className="font-bold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight leading-tight">
               GreenWaste
             </h1>
-            <p className="text-xs text-slate-400 hidden sm:block">
-              Smart IoT Waste Sorting Dashboard
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Pemilah Sampah Otomatis
             </p>
           </div>
         </div>
 
-        {/* Status IoT Metrics */}
-        <div className="hidden md:flex items-center gap-2.5 text-xs">
-          {/* Live Indicator */}
+        {/* Status Pill (Simple & Friendly) */}
+        <div className="hidden md:flex items-center">
           <div
             className={cn(
-              'flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors',
+              'flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-sm font-medium transition-colors',
               isEmergencyStopped
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
-                : 'bg-slate-900 border-slate-800 text-slate-300'
+                ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300'
             )}
           >
-            <span className="relative flex h-2 w-2">
+            <span className="relative flex h-2.5 w-2.5">
               {!isEmergencyStopped && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
               )}
               <span
                 className={cn(
-                  'relative inline-flex rounded-full h-2 w-2',
-                  isEmergencyStopped ? 'bg-rose-500' : 'bg-emerald-400'
+                  'relative inline-flex rounded-full h-2.5 w-2.5',
+                  isEmergencyStopped ? 'bg-rose-500' : 'bg-emerald-500'
                 )}
               />
             </span>
-            <span>{isEmergencyStopped ? 'System Halted' : 'Device Online'}</span>
+            <span>{isEmergencyStopped ? 'Mesin Berhenti' : 'Mesin Siap & Aktif'}</span>
           </div>
-
-          {/* Latency & FPS */}
-          <div className="flex items-center gap-3 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-xs">
-            <span>
-              Latency: <strong className="text-slate-200">{telemetry.latencyMs}ms</strong>
-            </span>
-            <span className="text-slate-700">•</span>
-            <span>
-              Camera: <strong className="text-slate-200">{telemetry.fps} FPS</strong>
-            </span>
-          </div>
-
-          {/* Pause / Play simulation */}
-          <button
-            onClick={onTogglePause}
-            title={isPaused ? 'Lanjutkan Simulasi' : 'Jeda Simulasi'}
-            className={cn(
-              'p-2 rounded-full border border-slate-800 bg-slate-900 text-slate-400 hover:text-white transition-colors',
-              isPaused && 'text-amber-400 border-amber-500/40 bg-amber-500/10'
-            )}
-          >
-            {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-          </button>
         </div>
 
-        {/* Controls: Mode Toggle & E-Stop */}
-        <div className="flex items-center gap-3">
-          {/* Simple Mode Toggle */}
-          <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs font-medium">
+        {/* Controls: Theme Toggle, Mode Toggle & Stop Button */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Theme Toggle (White Mode / Dark Mode) */}
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={isDark ? 'Ganti ke Tampilan Terang' : 'Ganti ke Tampilan Gelap'}
+            aria-label={isDark ? 'Ganti ke Tampilan Terang' : 'Ganti ke Tampilan Gelap'}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition-colors"
+          >
+            {isDark ? (
+              <>
+                <Sun className="w-4 h-4 text-amber-400" />
+                <span className="hidden sm:inline">Terang</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4 text-slate-600" />
+                <span className="hidden sm:inline">Gelap</span>
+              </>
+            )}
+          </button>
+
+          {/* Simple Mode Toggle: Otomatis vs Manual */}
+          <div className="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-1 text-xs sm:text-sm font-medium">
             <button
               type="button"
               onClick={() => mode !== 'AUTO' && onToggleMode()}
@@ -119,11 +114,11 @@ export function Navbar({
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all',
                 mode === 'AUTO'
                   ? 'bg-emerald-600 text-white font-semibold shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               )}
             >
-              <Activity className="w-3.5 h-3.5" />
-              <span>Auto</span>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Otomatis</span>
             </button>
             <button
               type="button"
@@ -131,33 +126,34 @@ export function Navbar({
               className={cn(
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all',
                 mode === 'MANUAL'
-                  ? 'bg-amber-600 text-white font-semibold shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-amber-500 text-white font-semibold shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               )}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <Hand className="w-3.5 h-3.5" />
               <span>Manual</span>
             </button>
           </div>
 
-          {/* Emergency Stop Button */}
+          {/* Emergency Stop / Resume Button */}
           {isEmergencyStopped ? (
             <button
               type="button"
               onClick={onResetEmergency}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-95"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset E-Stop</span>
+              <RotateCcw className="w-4 h-4" />
+              <span>Nyalakan Lagi</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={onEmergencyStop}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-md shadow-rose-600/20 transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-sm transition-all active:scale-95"
             >
-              <Power className="w-3.5 h-3.5" />
-              <span>E-Stop</span>
+              <Power className="w-4 h-4" />
+              <span className="hidden sm:inline">Matikan Mesin</span>
+              <span className="sm:hidden">Stop</span>
             </button>
           )}
         </div>

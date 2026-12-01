@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Cog, CheckCircle2, AlertOctagon, Gauge } from 'lucide-react';
+import { CheckCircle2, AlertOctagon, Gauge, Sliders } from 'lucide-react';
 import { ActuatorInfo, WasteCategory } from '@/types';
 import { WASTE_CATEGORIES } from '@/constants/wasteConfig';
 import { WasteIcon } from './WasteIcon';
@@ -13,6 +13,13 @@ interface ActuatorCardProps {
   onSpeedChange: (speed: number) => void;
 }
 
+const SPEED_PRESETS = [
+  { label: 'Berhenti', value: 0 },
+  { label: 'Pelan', value: 15 },
+  { label: 'Sedang', value: 25 },
+  { label: 'Cepat', value: 40 },
+];
+
 export function ActuatorCard({
   actuator,
   isEmergencyStopped,
@@ -22,63 +29,71 @@ export function ActuatorCard({
   const targetCategory: WasteCategory | null = actuator.activeTargetBin;
   const targetMeta = targetCategory ? WASTE_CATEGORIES[targetCategory] : null;
 
-  const speedPresets = [0, 15, 25, 40];
+  const getFriendlyStatusText = () => {
+    if (isEmergencyStopped) return 'Mesin Berhenti';
+    if (isDiverting && targetCategory) return `Memasukkan ke Tong ${targetCategory}`;
+    if (actuator.state === 'Idle') return 'Mode Manual';
+    return 'Siap Memilah';
+  };
 
   return (
-    <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 shadow-lg space-y-3.5">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-4 transition-colors">
+      {/* Header & Friendly Status */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-slate-800 text-slate-300">
-            <Cog className={cn('w-4 h-4', isDiverting && 'animate-spin text-emerald-400')} />
+          <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <Sliders className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white">Status Aktuator &amp; Servo</h3>
-            <p className="text-xs text-slate-400">Pneumatic Diverter Arm</p>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Kontrol Jalur Sampah
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Atur kecepatan jalan mesin
+            </p>
           </div>
         </div>
 
-        {/* State Badge */}
+        {/* Friendly Status Badge */}
         <div>
           {isEmergencyStopped ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
               <AlertOctagon className="w-3.5 h-3.5" />
-              Emergency Stop
+              {getFriendlyStatusText()}
             </span>
           ) : isDiverting && targetCategory && targetMeta ? (
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border animate-pulse"
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all',
+                targetMeta.lightTextClass
+              )}
               style={{
-                backgroundColor: `${targetMeta.color}15`,
+                backgroundColor: `${targetMeta.color}18`,
                 borderColor: `${targetMeta.color}50`,
-                color: targetMeta.hexLight || targetMeta.color,
               }}
             >
               <WasteIcon category={targetCategory} className="w-3.5 h-3.5" />
-              {actuator.state}
+              {getFriendlyStatusText()}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {actuator.state}
+              {getFriendlyStatusText()}
             </span>
           )}
         </div>
       </div>
 
-      {/* Speed Controller Section */}
-      <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1.5 text-xs text-slate-300 font-medium">
-            <Gauge className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Pengaturan Kecepatan Conveyor</span>
+      {/* Speed Controller */}
+      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+            <Gauge className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Kecepatan Mesin</span>
           </div>
-          <div className="flex items-baseline gap-1 font-mono">
-            <span className="text-base font-bold text-white">
-              {isEmergencyStopped ? 0 : actuator.conveyorSpeed}
-            </span>
-            <span className="text-xs text-slate-400">cm/s</span>
-          </div>
+          <span className="text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            {isEmergencyStopped ? 0 : actuator.conveyorSpeed} cm/detik
+          </span>
         </div>
 
         {/* Slider */}
@@ -90,75 +105,31 @@ export function ActuatorCard({
           disabled={isEmergencyStopped}
           value={isEmergencyStopped ? 0 : actuator.conveyorSpeed}
           onChange={(e) => onSpeedChange(Number(e.target.value))}
-          className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed"
+          aria-label="Kecepatan mesin pemilah"
+          className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed"
         />
 
-        {/* Quick Speed Preset Buttons */}
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80">
-          <span className="text-[11px] text-slate-500">Preset:</span>
-          <div className="flex items-center gap-1.5">
-            {speedPresets.map((preset) => {
-              const isSelected = actuator.conveyorSpeed === preset && !isEmergencyStopped;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  disabled={isEmergencyStopped}
-                  onClick={() => onSpeedChange(preset)}
-                  className={cn(
-                    'px-2 py-0.5 rounded text-[11px] font-mono transition-colors disabled:opacity-40',
-                    isSelected
-                      ? 'bg-emerald-600 text-white font-semibold'
-                      : 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800'
-                  )}
-                >
-                  {preset === 0 ? 'Stop' : `${preset} cm/s`}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Metrics Row: Angle & Cycles */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Sudut Defleksi Servo */}
-        <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-          <span className="text-xs text-slate-400">Sudut Defleksi Servo</span>
-          <div className="flex items-baseline gap-1 mt-1">
-            <span
-              className="text-xl font-bold font-mono"
-              style={{
-                color: targetMeta ? targetMeta.hexLight || targetMeta.color : '#ffffff',
-              }}
-            >
-              {isEmergencyStopped ? '0' : actuator.servoAngle > 0 ? `+${actuator.servoAngle}` : actuator.servoAngle}°
-            </span>
-            <span className="text-xs text-slate-500">derajat</span>
-          </div>
-          <div className="relative w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{
-                width: `${Math.min(100, (Math.abs(actuator.servoAngle) / 75) * 100)}%`,
-                backgroundColor: targetMeta ? targetMeta.color : '#10b981',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Total Operasi Pemilahan */}
-        <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-          <span className="text-xs text-slate-400">Siklus Pemilahan</span>
-          <div className="flex items-baseline gap-1 mt-1">
-            <span className="text-xl font-bold font-mono text-white">
-              {actuator.cycleCount.toLocaleString()}
-            </span>
-            <span className="text-xs text-slate-500">kali</span>
-          </div>
-          <span className="text-[10px] text-slate-500 mt-1 block">
-            Aktif: {actuator.lastActionTimestamp}
-          </span>
+        {/* Friendly Speed Preset Buttons */}
+        <div className="grid grid-cols-4 gap-2 pt-1">
+          {SPEED_PRESETS.map((preset) => {
+            const isSelected = actuator.conveyorSpeed === preset.value && !isEmergencyStopped;
+            return (
+              <button
+                key={preset.value}
+                type="button"
+                disabled={isEmergencyStopped}
+                onClick={() => onSpeedChange(preset.value)}
+                className={cn(
+                  'py-1.5 px-2 rounded-lg text-xs font-semibold transition-all border disabled:opacity-40',
+                  isSelected
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                )}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

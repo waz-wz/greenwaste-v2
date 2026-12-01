@@ -4,13 +4,9 @@ export interface CategoryMetadata {
   id: WasteCategory;
   name: string;
   englishName: string;
-  color: string;         // Hex code
-  textColor: string;     // Tailwind text class
-  bgColor: string;       // Tailwind bg class with opacity
-  borderColor: string;   // Tailwind border class
-  glowColor: string;     // Tailwind shadow/glow
-  hexLight: string;
-  servoTargetAngle: number; // Angle for the IoT diverter arm (-75 to +75 deg)
+  color: string;
+  lightTextClass: string;
+  servoTargetAngle: number;
   sampleItems: { name: string }[];
 }
 
@@ -20,15 +16,11 @@ export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
     name: 'Kaca',
     englishName: 'Glass',
     color: '#06b6d4', // cyan-500
-    textColor: 'text-cyan-400',
-    bgColor: 'bg-cyan-500/15',
-    borderColor: 'border-cyan-500/40',
-    glowColor: 'shadow-cyan-500/20',
-    hexLight: '#22d3ee',
+    lightTextClass: 'text-cyan-700 dark:text-cyan-400',
     servoTargetAngle: -60,
     sampleItems: [
       { name: 'Botol Sirup Kaca' },
-      { name: 'Pecahan Gelas Bening' },
+      { name: 'Gelas Kaca Bening' },
       { name: 'Toples Selai Kaca' },
       { name: 'Botol Parfum Kaca' },
     ],
@@ -38,17 +30,13 @@ export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
     name: 'Kardus',
     englishName: 'Cardboard',
     color: '#d97706', // amber-700 / orange-600
-    textColor: 'text-amber-500',
-    bgColor: 'bg-amber-600/15',
-    borderColor: 'border-amber-600/40',
-    glowColor: 'shadow-amber-600/20',
-    hexLight: '#f59e0b',
+    lightTextClass: 'text-amber-700 dark:text-amber-400',
     servoTargetAngle: -35,
     sampleItems: [
-      { name: 'Kardus Paket E-Commerce' },
-      { name: 'Kotak Pizza Bekas' },
-      { name: 'Karton Kemasan Makanan' },
-      { name: 'Potongan Lembaran Kardus' },
+      { name: 'Kardus Paket Belanja' },
+      { name: 'Kotak Makanan Kardus' },
+      { name: 'Karton Kemasan' },
+      { name: 'Lembaran Kardus' },
     ],
   },
   Kertas: {
@@ -56,17 +44,13 @@ export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
     name: 'Kertas',
     englishName: 'Paper',
     color: '#0ea5e9', // sky-500
-    textColor: 'text-sky-400',
-    bgColor: 'bg-sky-500/15',
-    borderColor: 'border-sky-500/40',
-    glowColor: 'shadow-sky-500/20',
-    hexLight: '#38bdf8',
+    lightTextClass: 'text-sky-700 dark:text-sky-400',
     servoTargetAngle: -10,
     sampleItems: [
-      { name: 'Kertas HVS Bekas Print' },
-      { name: 'Majalah / Tabloid Lama' },
-      { name: 'Koran Harian Lipat' },
-      { name: 'Amplop Surat Cokelat' },
+      { name: 'Kertas HVS Bekas' },
+      { name: 'Majalah Lama' },
+      { name: 'Koran Bekas' },
+      { name: 'Amplop Cokelat' },
     ],
   },
   Logam: {
@@ -74,17 +58,13 @@ export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
     name: 'Logam',
     englishName: 'Metal',
     color: '#64748b', // slate-500
-    textColor: 'text-slate-300',
-    bgColor: 'bg-slate-500/20',
-    borderColor: 'border-slate-400/40',
-    glowColor: 'shadow-slate-400/20',
-    hexLight: '#94a3b8',
+    lightTextClass: 'text-slate-700 dark:text-slate-300',
     servoTargetAngle: 15,
     sampleItems: [
-      { name: 'Kaleng Minuman Soda' },
-      { name: 'Kaleng Biskuit Logam' },
+      { name: 'Kaleng Minuman' },
+      { name: 'Kaleng Biskuit' },
       { name: 'Tutup Botol Logam' },
-      { name: 'Kaleng Sarden Bekas' },
+      { name: 'Kaleng Sarden' },
     ],
   },
   Organik: {
@@ -92,17 +72,13 @@ export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
     name: 'Organik',
     englishName: 'Organic',
     color: '#10b981', // emerald-500
-    textColor: 'text-emerald-400',
-    bgColor: 'bg-emerald-500/15',
-    borderColor: 'border-emerald-500/40',
-    glowColor: 'shadow-emerald-500/20',
-    hexLight: '#34d399',
+    lightTextClass: 'text-emerald-700 dark:text-emerald-400',
     servoTargetAngle: 40,
     sampleItems: [
-      { name: 'Sisa Kulit Pisang' },
-      { name: 'Apel / Sisa Buah Busuk' },
-      { name: 'Daun & Ranting Kering' },
-      { name: 'Ampas Sayur Segar' },
+      { name: 'Kulit Pisang' },
+      { name: 'Sisa Buah' },
+      { name: 'Daun & Ranting' },
+      { name: 'Sisa Sayuran' },
     ],
   },
   Plastik: {
@@ -110,17 +86,13 @@ export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
     name: 'Plastik',
     englishName: 'Plastic',
     color: '#f59e0b', // amber-500
-    textColor: 'text-amber-400',
-    bgColor: 'bg-amber-500/15',
-    borderColor: 'border-amber-500/40',
-    glowColor: 'shadow-amber-500/20',
-    hexLight: '#fbbf24',
+    lightTextClass: 'text-amber-700 dark:text-amber-400',
     servoTargetAngle: 65,
     sampleItems: [
-      { name: 'Botol Air Mineral PET 600ml' },
-      { name: 'Gelas Cup Plastik Boba' },
-      { name: 'Kantong Plastik Kresek' },
-      { name: 'Wadah Makanan Mika' },
+      { name: 'Botol Air Mineral' },
+      { name: 'Gelas Plastik Minuman' },
+      { name: 'Kantong Plastik' },
+      { name: 'Wadah Makanan Plastik' },
     ],
   },
 };

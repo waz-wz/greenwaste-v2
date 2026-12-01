@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Camera, Video, AlertCircle, RefreshCw } from 'lucide-react';
+import { Camera, Video, AlertCircle, RefreshCw, Play, Pause } from 'lucide-react';
 import { DetectionEvent } from '@/types';
 import { WASTE_CATEGORIES } from '@/constants/wasteConfig';
 import { WasteIcon } from './WasteIcon';
@@ -11,12 +11,16 @@ interface CameraFeedProps {
   currentDetection: DetectionEvent | null;
   isEmergencyStopped: boolean;
   conveyorSpeed: number;
+  isPaused: boolean;
+  onTogglePause: () => void;
 }
 
 export function CameraFeed({
   currentDetection,
   isEmergencyStopped,
   conveyorSpeed,
+  isPaused,
+  onTogglePause,
 }: CameraFeedProps) {
   const [sourceMode, setSourceMode] = useState<'sim' | 'webcam'>('sim');
   const [webcamError, setWebcamError] = useState<string | null>(null);
@@ -28,7 +32,6 @@ export function CameraFeed({
     ? WASTE_CATEGORIES[currentDetection.category]
     : null;
 
-  // Handle webcam stream start/stop
   useEffect(() => {
     if (sourceMode === 'webcam') {
       startWebcam();
@@ -63,9 +66,12 @@ export function CameraFeed({
         videoRef.current.play().catch(() => {});
       }
       setIsWebcamActive(true);
-    } catch (err: any) {
-      console.error('Gagal mengakses kamera laptop:', err);
-      setWebcamError(err.message || 'Izin kamera ditolak atau kamera tidak ditemukan.');
+    } catch (err: unknown) {
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Izin kamera ditolak atau kamera tidak ditemukan.';
+      setWebcamError(errorMessage);
       setIsWebcamActive(false);
     }
   };
@@ -81,52 +87,83 @@ export function CameraFeed({
     setIsWebcamActive(false);
   };
 
+  const isRunning = conveyorSpeed > 0 && !isEmergencyStopped && !isPaused;
+
   return (
-    <div className="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-lg">
+    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-colors">
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950/60 border-b border-slate-800 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
-          <Camera className="w-4 h-4 text-emerald-400" />
-          <span className="font-semibold text-white">Monitoring Kamera</span>
-          <span className="text-slate-500">•</span>
-          <span className="text-slate-400">YOLOv8 AI</span>
+          <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+            <Camera className="w-4 h-4" />
+          </div>
+          <span className="font-bold text-sm text-slate-800 dark:text-white">
+            Kamera Pemilah
+          </span>
         </div>
 
-        {/* Source Toggle: Simulasi vs Kamera Laptop */}
-        <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5">
+        <div className="flex items-center gap-2">
+          {/* Pause / Play button */}
           <button
             type="button"
-            onClick={() => setSourceMode('sim')}
+            onClick={onTogglePause}
+            title={isPaused ? 'Lanjutkan' : 'Jeda Sebentar'}
             className={cn(
-              'px-2 py-1 rounded-md text-[11px] font-medium transition-all',
-              sourceMode === 'sim'
-                ? 'bg-slate-800 text-emerald-400 shadow-sm'
-                : 'text-slate-500 hover:text-slate-300'
+              'flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors',
+              isPaused
+                ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-300'
+                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
             )}
           >
-            Simulasi IoT
-          </button>
-          <button
-            type="button"
-            onClick={() => setSourceMode('webcam')}
-            className={cn(
-              'flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all',
-              sourceMode === 'webcam'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-300'
+            {isPaused ? (
+              <>
+                <Play className="w-3 h-3" />
+                <span>Lanjut</span>
+              </>
+            ) : (
+              <>
+                <Pause className="w-3 h-3" />
+                <span>Jeda</span>
+              </>
             )}
-          >
-            <Video className="w-3 h-3" />
-            <span>Kamera Laptop</span>
           </button>
+
+          {/* Source Toggle: Simulasi vs Kamera Laptop */}
+          <div className="flex items-center bg-slate-200/70 dark:bg-slate-800 rounded-lg p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setSourceMode('sim')}
+              className={cn(
+                'px-2.5 py-1 rounded-md transition-all',
+                sourceMode === 'sim'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm font-semibold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              )}
+            >
+              Simulasi
+            </button>
+            <button
+              type="button"
+              onClick={() => setSourceMode('webcam')}
+              className={cn(
+                'flex items-center gap-1 px-2.5 py-1 rounded-md transition-all',
+                sourceMode === 'webcam'
+                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              )}
+            >
+              <Video className="w-3 h-3" />
+              <span>Kamera Laptop</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* 16:9 Viewport */}
-      <div className="relative w-full aspect-video bg-[#080d16] overflow-hidden select-none">
+      <div className="relative w-full aspect-video bg-slate-100 dark:bg-slate-950 overflow-hidden select-none">
         {sourceMode === 'webcam' ? (
           /* Live Webcam View */
-          <div className="relative w-full h-full flex items-center justify-center bg-black">
+          <div className="relative w-full h-full flex items-center justify-center bg-slate-900">
             <video
               ref={videoRef}
               autoPlay
@@ -138,48 +175,52 @@ export function CameraFeed({
               )}
             />
 
-            {/* Webcam Error / Permission fallback */}
             {webcamError && (
-              <div className="p-4 text-center text-xs text-rose-300 max-w-xs flex flex-col items-center">
+              <div className="p-4 text-center text-xs text-rose-200 max-w-xs flex flex-col items-center">
                 <AlertCircle className="w-8 h-8 text-rose-400 mb-2" />
-                <p className="font-semibold">{webcamError}</p>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Pastikan browser memiliki izin mengakses webcam Anda.
+                <p className="font-semibold text-sm">{webcamError}</p>
+                <p className="text-xs text-slate-300 mt-1">
+                  Izinkan akses kamera pada browser Anda untuk menampilkan video.
                 </p>
                 <button
+                  type="button"
                   onClick={startWebcam}
-                  className="mt-3 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium"
+                  className="mt-3 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
                 >
-                  <RefreshCw className="w-3 h-3" />
+                  <RefreshCw className="w-3.5 h-3.5" />
                   Coba Lagi
                 </button>
               </div>
             )}
 
             {!webcamError && !isWebcamActive && (
-              <div className="text-xs text-slate-400 font-mono flex items-center gap-2">
+              <div className="text-xs text-slate-300 flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 animate-spin text-emerald-400" />
                 Menghubungkan ke kamera laptop...
               </div>
             )}
           </div>
         ) : (
-          /* Simulated Conveyor View */
-          <div className="absolute inset-0 flex flex-col justify-between">
-            <div className="h-4 bg-slate-800/40 border-b border-slate-800" />
+          /* Friendly Simulated Conveyor View */
+          <div className="absolute inset-0 flex flex-col justify-between bg-slate-100 dark:bg-slate-950">
+            <div className="h-3 bg-slate-200/80 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800" />
 
             <div className="relative flex-1 flex items-center justify-center">
-              <div className="w-full h-32 bg-slate-900/60 border-y border-slate-800/80 relative flex items-center justify-center">
+              <div className="w-full h-32 sm:h-36 bg-slate-200/70 dark:bg-slate-900/80 border-y border-slate-300 dark:border-slate-800 relative flex items-center justify-center">
                 {/* Conveyor animation */}
                 <div
                   className={cn(
-                    'absolute inset-0 bg-[linear-gradient(90deg,transparent_0%,transparent_85%,rgba(255,255,255,0.03)_85%,rgba(255,255,255,0.03)_100%)] bg-[length:40px_100%]',
-                    conveyorSpeed > 0 && !isEmergencyStopped && 'animate-conveyor'
+                    'absolute inset-0 bg-[linear-gradient(90deg,transparent_0%,transparent_85%,rgba(15,23,42,0.06)_85%,rgba(15,23,42,0.06)_100%)] dark:bg-[linear-gradient(90deg,transparent_0%,transparent_85%,rgba(255,255,255,0.04)_85%,rgba(255,255,255,0.04)_100%)] bg-[length:40px_100%]',
+                    isRunning && 'animate-conveyor'
                   )}
                 />
 
-                <span className="text-slate-700 font-mono text-xs font-semibold tracking-widest pointer-events-none">
-                  {conveyorSpeed > 0 ? 'CONVEYOR FLOW ➔➔➔' : 'CONVEYOR STOPPED'}
+                <span className="text-slate-400 dark:text-slate-600 text-xs font-semibold tracking-wider pointer-events-none">
+                  {isRunning
+                    ? 'JALUR SAMPAH BERJALAN ➔'
+                    : isPaused
+                    ? 'SIMULASI DIJEDA'
+                    : 'JALUR BERHENTI'}
                 </span>
 
                 {/* Simulated Object Silhouette */}
@@ -194,10 +235,9 @@ export function CameraFeed({
                     }}
                   >
                     <div
-                      className="w-4/5 h-4/5 rounded-xl flex items-center justify-center transition-all"
+                      className="w-4/5 h-4/5 rounded-xl flex items-center justify-center bg-white/80 dark:bg-slate-900/70 shadow-sm transition-all"
                       style={{
-                        backgroundColor: `${categoryMeta?.color}20`,
-                        border: `1.5px dashed ${categoryMeta?.color}70`,
+                        border: `2px dashed ${categoryMeta?.color}`,
                       }}
                     >
                       <WasteIcon
@@ -211,11 +251,11 @@ export function CameraFeed({
               </div>
             </div>
 
-            <div className="h-4 bg-slate-800/40 border-t border-slate-800" />
+            <div className="h-3 bg-slate-200/80 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800" />
           </div>
         )}
 
-        {/* Real-Time Bounding Box Overlay (Active on both webcam and simulation) */}
+        {/* Real-Time Bounding Box Overlay */}
         {currentDetection && !isEmergencyStopped && (
           <div
             className="absolute transition-all duration-300 ease-out pointer-events-none"
@@ -227,14 +267,14 @@ export function CameraFeed({
             }}
           >
             <div
-              className="w-full h-full relative rounded-lg border-2 transition-all shadow-md"
+              className="w-full h-full relative rounded-xl border-2 transition-all"
               style={{
                 borderColor: categoryMeta?.color || '#06b6d4',
               }}
             >
-              {/* Floating Label Badge (No weight) */}
+              {/* Floating Label Badge */}
               <div
-                className="absolute -top-7 left-0 flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold text-white shadow-md whitespace-nowrap"
+                className="absolute -top-7 left-0 flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold text-white shadow-sm whitespace-nowrap"
                 style={{
                   backgroundColor: categoryMeta?.color || '#06b6d4',
                 }}
@@ -248,8 +288,8 @@ export function CameraFeed({
                 </span>
               </div>
 
-              {/* Item name pill underneath (without weight) */}
-              <div className="absolute -bottom-6 left-0 px-2 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[10px] text-slate-200 whitespace-nowrap shadow-sm">
+              {/* Item name pill underneath */}
+              <div className="absolute -bottom-6 left-0 px-2.5 py-0.5 rounded-md bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap shadow-sm">
                 {currentDetection.itemName}
               </div>
             </div>
@@ -258,41 +298,40 @@ export function CameraFeed({
 
         {/* Emergency Stop Overlay */}
         {isEmergencyStopped && (
-          <div className="absolute inset-0 bg-red-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
-            <AlertCircle className="w-10 h-10 text-red-400 mb-2" />
-            <h3 className="text-lg font-bold text-white uppercase tracking-wide">
-              EMERGENCY STOP AKTIF
+          <div className="absolute inset-0 bg-rose-900/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
+            <AlertCircle className="w-10 h-10 text-white mb-2" />
+            <h3 className="text-lg font-bold text-white">
+              Mesin Sedang Berhenti
             </h3>
-            <p className="text-xs text-red-200 max-w-sm mt-1">
-              Conveyor dan pemilahan otomatis dinonaktifkan demi keamanan.
+            <p className="text-xs text-rose-100 max-w-xs mt-1">
+              Tekan tombol &ldquo;Nyalakan Lagi&rdquo; di pojok kanan atas untuk melanjutkan.
             </p>
           </div>
         )}
       </div>
 
       {/* Footer Info */}
-      <div className="px-4 py-2 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-        <div className="flex items-center gap-2">
-          <span>Mode Sumber:</span>
-          <strong className="text-white">
-            {sourceMode === 'webcam' ? 'Kamera Laptop (Live)' : 'Simulasi IoT Conveyor'}
-          </strong>
-        </div>
+      <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+        <span className="text-slate-500 dark:text-slate-400">
+          {sourceMode === 'webcam' ? 'Tampilan: Kamera Laptop' : 'Tampilan: Simulasi'}
+        </span>
 
         <div className="flex items-center gap-1.5">
-          <span>Objek Terdeteksi:</span>
+          <span className="text-slate-500 dark:text-slate-400">Terdeteksi:</span>
           {currentDetection && !isEmergencyStopped ? (
             <span
-              className="font-semibold px-2 py-0.5 rounded text-[11px]"
+              className={cn(
+                'font-bold px-2.5 py-0.5 rounded-full text-xs',
+                categoryMeta?.lightTextClass
+              )}
               style={{
-                backgroundColor: `${categoryMeta?.color}20`,
-                color: categoryMeta?.hexLight || categoryMeta?.color,
+                backgroundColor: `${categoryMeta?.color}1a`,
               }}
             >
               {currentDetection.category} ({currentDetection.confidence}%)
             </span>
           ) : (
-            <span className="text-slate-500 italic">Menunggu item...</span>
+            <span className="text-slate-400 italic">Menunggu sampah...</span>
           )}
         </div>
       </div>

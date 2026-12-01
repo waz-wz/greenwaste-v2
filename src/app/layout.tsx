@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'GreenWaste - Smart Waste Sorting Dashboard',
+  title: 'GreenWaste - Pemilah Sampah Pintar',
   description:
-    'IoT Monitoring and Control Dashboard for Smart Waste Sorting System',
+    'Dasbor pemantauan dan kontrol mesin pemilah sampah otomatis yang mudah digunakan.',
   icons: {
     icon: '/logo.jpg',
     apple: '/logo.jpg',
@@ -17,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="dark">
-      <body className="min-h-screen bg-[#0a0f18] text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
+    <html lang="id" suppressHydrationWarning>
+      <body className="min-h-screen bg-[#f5f7f6] text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 antialiased transition-colors duration-200 selection:bg-emerald-500 selection:text-white">
         {children}
       </body>
     </html>
