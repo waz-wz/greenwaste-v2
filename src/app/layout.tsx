@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   description:
     'Dasbor pemantauan dan kontrol mesin pemilah sampah otomatis yang mudah digunakan.',
   icons: {
-    icon: '/logo.jpg',
-    apple: '/logo.jpg',
+    icon: '/logo.svg',
+    apple: '/logo.svg',
   },
 };
 

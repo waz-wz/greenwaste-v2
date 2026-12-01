@@ -2,20 +2,18 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  PieChart,
-  Pie,
   Cell,
   BarChart,
   Bar,
   XAxis,
   YAxis,
   Tooltip,
+  LabelList,
   ResponsiveContainer,
 } from 'recharts';
-import { PieChart as PieIcon, BarChart3 } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { BinStatus } from '@/types';
 import { WASTE_CATEGORIES } from '@/constants/wasteConfig';
-import { cn } from '@/lib/utils';
 
 interface CompositionChartsProps {
   bins: BinStatus[];
@@ -23,7 +21,6 @@ interface CompositionChartsProps {
 }
 
 export function CompositionCharts({ bins, isDark = false }: CompositionChartsProps) {
-  const [chartType, setChartType] = useState<'donut' | 'bar'>('donut');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -76,7 +73,10 @@ export function CompositionCharts({ bins, isDark = false }: CompositionChartsPro
           </div>
           <div className="space-y-0.5 text-slate-600 dark:text-slate-300 text-xs">
             <div>
-              Jumlah: <strong className="text-slate-900 dark:text-white">{data.items} sampah</strong>
+              Jumlah:{' '}
+              <strong className="text-slate-900 dark:text-white">
+                {data.items} sampah
+              </strong>
             </div>
             <div>
               Bagian:{' '}
@@ -92,82 +92,31 @@ export function CompositionCharts({ bins, isDark = false }: CompositionChartsPro
   return (
     <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between transition-colors">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+          <BarChart3 className="w-4 h-4" />
+        </div>
         <div>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
             Grafik Jenis Sampah
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Perbandingan jumlah sampah yang sudah dipilah
+            Perbandingan jumlah dan persentase sampah yang sudah dipilah
           </p>
-        </div>
-
-        {/* Toggle Chart Type */}
-        <div className="flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setChartType('donut')}
-            className={cn(
-              'flex items-center gap-1 px-2.5 py-1 rounded-md transition-all font-medium',
-              chartType === 'donut'
-                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm font-semibold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-            )}
-          >
-            <PieIcon className="w-3.5 h-3.5" />
-            <span>Lingkaran</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setChartType('bar')}
-            className={cn(
-              'flex items-center gap-1 px-2.5 py-1 rounded-md transition-all font-medium',
-              chartType === 'bar'
-                ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm font-semibold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-            )}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Batang</span>
-          </button>
         </div>
       </div>
 
-      {/* Chart Area */}
-      <div className="w-full h-56 my-2">
+      {/* Bar Chart Area */}
+      <div className="w-full h-64 mt-3">
         {!mounted ? (
           <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">
             Memuat grafik...
           </div>
-        ) : chartType === 'donut' ? (
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={chartData}
-                cx="50%"
-                cy="50%"
-                innerRadius={52}
-                outerRadius={80}
-                paddingAngle={3}
-                dataKey="items"
-              >
-                {chartData.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={entry.color}
-                    stroke={isDark ? '#0f172a' : '#ffffff'}
-                    strokeWidth={2}
-                  />
-                ))}
-              </Pie>
-              <Tooltip content={<CustomTooltip />} />
-            </PieChart>
-          </ResponsiveContainer>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={chartData}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+              margin={{ top: 24, right: 12, left: -16, bottom: 4 }}
             >
               <XAxis
                 dataKey="name"
@@ -182,36 +131,28 @@ export function CompositionCharts({ bins, isDark = false }: CompositionChartsPro
                 tickLine={false}
                 axisLine={{ stroke: isDark ? '#334155' : '#e2e8f0' }}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip
+                content={<CustomTooltip />}
+                cursor={{
+                  fill: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.04)',
+                }}
+              />
               <Bar dataKey="items" radius={[6, 6, 0, 0]}>
                 {chartData.map((entry, index) => (
                   <Cell key={`bar-${index}`} fill={entry.color} />
                 ))}
+                <LabelList
+                  dataKey="percentage"
+                  position="top"
+                  formatter={(value: unknown) => `${value ?? 0}%`}
+                  fill={isDark ? '#e2e8f0' : '#334155'}
+                  fontSize={12}
+                  fontWeight={700}
+                />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         )}
-      </div>
-
-      {/* Clean Legend */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-        {chartData.map((entry) => (
-          <div
-            key={entry.name}
-            className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/50 text-xs"
-          >
-            <span
-              className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-              style={{ backgroundColor: entry.color }}
-            />
-            <span className="text-slate-700 dark:text-slate-200 font-semibold truncate">
-              {entry.name}
-            </span>
-            <span className="text-slate-500 dark:text-slate-400 text-[11px] ml-auto">
-              {entry.percentage}%
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );

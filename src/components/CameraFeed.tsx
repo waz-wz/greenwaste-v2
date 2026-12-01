@@ -153,7 +153,7 @@ export function CameraFeed({
               )}
             >
               <Video className="w-3 h-3" />
-              <span>Kamera Laptop</span>
+              <span>Kamera</span>
             </button>
           </div>
         </div>

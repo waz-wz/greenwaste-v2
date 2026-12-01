@@ -36,14 +36,14 @@ export function Navbar({
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 transition-colors">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         {/* Brand & Logo */}
-        <div className="flex items-center gap-3">
-          <div className="relative w-11 h-11 rounded-2xl overflow-hidden shadow-sm border border-emerald-200 dark:border-emerald-800 flex-shrink-0 bg-emerald-500">
+        <div className="flex items-center gap-2.5">
+          <div className="relative w-16 h-16 -my-2.5 flex items-center justify-center flex-shrink-0">
             <Image
-              src="/logo.jpg"
+              src="/logo.svg"
               alt="Logo GreenWaste"
-              width={44}
-              height={44}
-              className="w-full h-full object-cover"
+              width={64}
+              height={64}
+              className="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.45)] dark:drop-shadow-[0_3px_10px_rgba(255,255,255,0.5)] transition-all duration-200"
               priority
             />
           </div>
