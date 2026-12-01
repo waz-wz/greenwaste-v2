@@ -280,7 +280,7 @@ export function CameraFeed({
                   className={cn(
                     'rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
                     !selectedDeviceId && facingMode === mode
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                      ? 'bg-white text-slate-900 shadow-sm font-semibold dark:bg-slate-600 dark:text-white'
                       : 'text-slate-600 dark:text-slate-300'
                   )}
                 >
