@@ -10,6 +10,18 @@ export type BinAlertStatus = 'Aman' | 'Hampir Penuh' | 'Penuh!';
 
 export type SystemMode = 'AUTO' | 'MANUAL';
 
+export type CameraSourceMode = 'simulation' | 'on-device' | 'stream';
+
+export type CameraFacingMode = 'user' | 'environment';
+
+export type CameraStreamFormat = 'video' | 'image';
+
+export interface CameraDeviceDescriptor {
+  deviceId: string;
+  label: string;
+  groupId: string;
+}
+
 export interface BoundingBox {
   x: number;      // percentage (0-100)
   y: number;      // percentage (0-100)
