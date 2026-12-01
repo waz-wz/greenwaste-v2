@@ -14,6 +14,7 @@ import type {
   CameraDeviceDescriptor,
   CameraFacingMode,
   CameraSourceMode,
+  CameraStreamFormat,
   DetectionEvent,
 } from '@/types';
 import { WASTE_CATEGORIES } from '@/constants/wasteConfig';
@@ -73,6 +74,112 @@ function getCameraErrorMessage(error: unknown) {
   return 'Kamera gagal dibuka. Periksa perangkat dan izin browser, lalu coba lagi.';
 }
 
+const STREAM_URL_STORAGE_KEY = 'greenwaste-camera-stream-url';
+
+type StreamUrlParseResult =
+  | { ok: true; url: URL }
+  | { ok: false; message: string };
+
+function parseStreamUrl(rawValue: string): StreamUrlParseResult {
+  const trimmed = rawValue.trim();
+
+  if (!trimmed) {
+    return {
+      ok: false,
+      message: 'URL stream masih kosong. Masukkan alamat stream terlebih dahulu.',
+    };
+  }
+
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return {
+      ok: false,
+      message:
+        'URL stream tidak valid. Gunakan alamat lengkap, misalnya https://contoh.com/kamera.mp4.',
+    };
+  }
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return {
+      ok: false,
+      message: 'Hanya URL dengan skema http:// atau https:// yang didukung.',
+    };
+  }
+
+  return { ok: true, url };
+}
+
+function hasStreamCredentials(url: URL) {
+  return url.username.length > 0 || url.password.length > 0;
+}
+
+function getStreamFormat(streamUrl: string): CameraStreamFormat {
+  try {
+    const { pathname } = new URL(streamUrl);
+    return /\.(mp4|webm|m3u8)$/i.test(pathname) ? 'video' : 'image';
+  } catch {
+    return 'image';
+  }
+}
+
+function isHlsStream(streamUrl: string) {
+  try {
+    return /\.m3u8$/i.test(new URL(streamUrl).pathname);
+  } catch {
+    return false;
+  }
+}
+
+function getStreamErrorMessage(streamUrl: string) {
+  const baseMessage =
+    'Media stream gagal dimuat. Periksa URL, koneksi, izin CORS/HTTPS, dan format media.';
+
+  return isHlsStream(streamUrl)
+    ? `${baseMessage} Browser ini mungkin tidak mendukung HLS (.m3u8) secara native.`
+    : baseMessage;
+}
+
+function persistStreamUrl(url: URL) {
+  try {
+    // Credential-bearing URLs stay in memory for the active session only.
+    if (hasStreamCredentials(url)) {
+      window.localStorage.removeItem(STREAM_URL_STORAGE_KEY);
+      return;
+    }
+
+    window.localStorage.setItem(STREAM_URL_STORAGE_KEY, url.href);
+  } catch {
+    // Persistence is optional; ignore browsers that block local storage.
+  }
+}
+
+function MirrorToggle({
+  enabled,
+  onToggle,
+}: {
+  enabled: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={enabled}
+      onClick={onToggle}
+      className={cn(
+        'flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
+        enabled
+          ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+          : 'border-slate-300 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      )}
+    >
+      <FlipHorizontal2 className="h-3.5 w-3.5" />
+      Mirror {enabled ? 'Aktif' : 'Nonaktif'}
+    </button>
+  );
+}
+
 export function CameraFeed({
   currentDetection,
   isEmergencyStopped,
@@ -88,6 +195,12 @@ export function CameraFeed({
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isMirrorEnabled, setIsMirrorEnabled] = useState(true);
   const [retryGeneration, setRetryGeneration] = useState(0);
+  const [streamUrlInput, setStreamUrlInput] = useState('');
+  const [activeStreamUrl, setActiveStreamUrl] = useState('');
+  const [streamInputError, setStreamInputError] = useState<string | null>(null);
+  const [streamError, setStreamError] = useState<string | null>(null);
+  const [isStreamLoading, setIsStreamLoading] = useState(false);
+  const [streamRetryGeneration, setStreamRetryGeneration] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const cameraDevicesRef = useRef<CameraDeviceDescriptor[]>([]);
@@ -96,6 +209,8 @@ export function CameraFeed({
   const categoryMeta = currentDetection
     ? WASTE_CATEGORIES[currentDetection.category]
     : null;
+
+  const streamFormat = activeStreamUrl ? getStreamFormat(activeStreamUrl) : null;
 
   const releaseActiveStream = useCallback(() => {
     stopMediaStream(streamRef.current);
@@ -235,6 +350,93 @@ export function CameraFeed({
     };
   }, [facingForConstraints, releaseActiveStream, retryGeneration, selectedDeviceId, sourceMode]);
 
+  useEffect(() => {
+    let storedUrl: string | null = null;
+    try {
+      storedUrl = window.localStorage.getItem(STREAM_URL_STORAGE_KEY);
+    } catch {
+      storedUrl = null;
+    }
+
+    if (!storedUrl) {
+      return;
+    }
+
+    const parsed = parseStreamUrl(storedUrl);
+    if (!parsed.ok || hasStreamCredentials(parsed.url)) {
+      try {
+        window.localStorage.removeItem(STREAM_URL_STORAGE_KEY);
+      } catch {
+        // Ignore storage failures.
+      }
+      return;
+    }
+
+    setStreamUrlInput(parsed.url.href);
+    setActiveStreamUrl(parsed.url.href);
+  }, []);
+
+  useEffect(() => {
+    if (sourceMode !== 'stream') {
+      setStreamInputError(null);
+      setStreamError(null);
+      setIsStreamLoading(false);
+      return;
+    }
+
+    if (activeStreamUrl) {
+      setStreamError(null);
+      setIsStreamLoading(true);
+    }
+  }, [activeStreamUrl, sourceMode, streamRetryGeneration]);
+
+  const handleStreamSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const parsed = parseStreamUrl(streamUrlInput);
+    if (!parsed.ok) {
+      setStreamInputError(parsed.message);
+      return;
+    }
+
+    setStreamInputError(null);
+    setStreamError(null);
+    setIsStreamLoading(true);
+    setStreamUrlInput(parsed.url.href);
+    setActiveStreamUrl(parsed.url.href);
+    setStreamRetryGeneration((generation) => generation + 1);
+    persistStreamUrl(parsed.url);
+  };
+
+  const retryStream = () => {
+    if (!activeStreamUrl) {
+      return;
+    }
+
+    setStreamError(null);
+    setIsStreamLoading(true);
+    setStreamRetryGeneration((generation) => generation + 1);
+  };
+
+  const handleStreamLoad = () => {
+    setStreamError(null);
+    setIsStreamLoading(false);
+  };
+
+  const handleStreamError = () => {
+    setIsStreamLoading(false);
+    setStreamError(getStreamErrorMessage(activeStreamUrl));
+  };
+
+  const sourceStatusLabel =
+    sourceMode === 'simulation'
+      ? 'Simulasi'
+      : sourceMode === 'on-device'
+        ? 'On-device'
+        : activeStreamUrl
+          ? `Stream (${streamFormat === 'video' ? 'Video' : 'MJPEG/Gambar'})`
+          : 'Stream (belum ada URL)';
+
   const selectFacingMode = (nextFacingMode: CameraFacingMode) => {
     setFacingMode(nextFacingMode);
     setSelectedDeviceId('');
@@ -341,21 +543,90 @@ export function CameraFeed({
             </select>
           </label>
 
-          <button
-            type="button"
-            aria-pressed={isMirrorEnabled}
-            onClick={() => setIsMirrorEnabled((enabled) => !enabled)}
-            className={cn(
-              'flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors',
-              isMirrorEnabled
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
-                : 'border-slate-300 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-            )}
-          >
-            <FlipHorizontal2 className="h-3.5 w-3.5" />
-            Mirror {isMirrorEnabled ? 'Aktif' : 'Nonaktif'}
-          </button>
+          <MirrorToggle
+            enabled={isMirrorEnabled}
+            onToggle={() => setIsMirrorEnabled((enabled) => !enabled)}
+          />
         </div>
+      )}
+
+      {sourceMode === 'stream' && (
+        <form
+          noValidate
+          onSubmit={handleStreamSubmit}
+          className="flex flex-col gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:flex-wrap sm:items-start"
+        >
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="stream-url"
+              className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              URL stream
+            </label>
+            <input
+              id="stream-url"
+              type="url"
+              inputMode="url"
+              spellCheck={false}
+              autoComplete="off"
+              value={streamUrlInput}
+              onChange={(event) => {
+                setStreamUrlInput(event.target.value);
+                if (streamInputError) {
+                  setStreamInputError(null);
+                }
+              }}
+              placeholder="https://contoh.com/kamera.mp4"
+              aria-invalid={Boolean(streamInputError)}
+              aria-describedby="stream-url-help"
+              className={cn(
+                'mt-1 block w-full rounded-lg border bg-white px-3 py-1.5 text-xs text-slate-800 dark:bg-slate-800 dark:text-slate-100',
+                streamInputError
+                  ? 'border-rose-400 dark:border-rose-500'
+                  : 'border-slate-300 dark:border-slate-700'
+              )}
+            />
+            {streamInputError && (
+              <p
+                role="alert"
+                className="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+              >
+                {streamInputError}
+              </p>
+            )}
+            <p
+              id="stream-url-help"
+              className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400"
+            >
+              Format .mp4, .webm, dan .m3u8 dirender sebagai video (HLS hanya pada browser
+              dengan dukungan native); format lain dirender sebagai MJPEG/gambar. Stream HTTP
+              dapat diblokir pada halaman HTTPS.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 sm:pt-5">
+            <button
+              type="submit"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+            >
+              <MonitorPlay className="h-3.5 w-3.5" />
+              Terapkan
+            </button>
+            <button
+              type="button"
+              onClick={retryStream}
+              disabled={!activeStreamUrl}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Coba Lagi
+            </button>
+            <MirrorToggle
+              enabled={isMirrorEnabled}
+              onToggle={() => setIsMirrorEnabled((enabled) => !enabled)}
+            />
+          </div>
+        </form>
       )}
 
       <div className="relative w-full aspect-video bg-slate-100 dark:bg-slate-950 overflow-hidden select-none">
@@ -396,10 +667,80 @@ export function CameraFeed({
             )}
           </div>
         ) : sourceMode === 'stream' ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900 px-4 text-center">
-            <MonitorPlay className="h-8 w-8 text-slate-400" />
-            <p className="text-sm font-semibold text-slate-200">Sumber Stream</p>
-            <p className="text-xs text-slate-400">Masukkan URL stream pada panel yang akan tersedia berikutnya.</p>
+          <div className="absolute inset-0 bg-slate-900">
+            {activeStreamUrl && streamFormat === 'video' && (
+              <video
+                key={`stream-video-${streamRetryGeneration}-${activeStreamUrl}`}
+                src={activeStreamUrl}
+                autoPlay
+                playsInline
+                muted
+                onLoadedData={handleStreamLoad}
+                onError={handleStreamError}
+                className={cn(
+                  'h-full w-full object-contain',
+                  isMirrorEnabled && '-scale-x-100',
+                  (isStreamLoading || streamError) && 'invisible'
+                )}
+              />
+            )}
+
+            {activeStreamUrl && streamFormat === 'image' && (
+              <img
+                key={`stream-image-${streamRetryGeneration}-${activeStreamUrl}`}
+                src={activeStreamUrl}
+                alt="Tampilan stream kamera"
+                onLoad={handleStreamLoad}
+                onError={handleStreamError}
+                className={cn(
+                  'h-full w-full object-contain',
+                  isMirrorEnabled && '-scale-x-100',
+                  (isStreamLoading || streamError) && 'invisible'
+                )}
+              />
+            )}
+
+            {!activeStreamUrl && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
+                <MonitorPlay className="h-8 w-8 text-slate-400" />
+                <p className="text-sm font-semibold text-slate-200">Belum ada stream</p>
+                <p className="text-xs text-slate-400">
+                  Masukkan URL stream pada panel di atas, lalu tekan Terapkan.
+                </p>
+              </div>
+            )}
+
+            {streamError && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+                <AlertCircle className="mb-2 h-8 w-8 text-rose-400" />
+                <p role="alert" className="max-w-sm text-sm font-semibold text-rose-200">
+                  {streamError}
+                </p>
+                <button
+                  type="button"
+                  onClick={retryStream}
+                  className="mt-3 flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Coba Lagi
+                </button>
+              </div>
+            )}
+
+            {isStreamLoading && !streamError && activeStreamUrl && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
+                <RefreshCw className="h-5 w-5 animate-spin text-emerald-400" />
+                <p className="text-xs text-slate-300">
+                  Menghubungkan ke stream{' '}
+                  {streamFormat === 'video' ? 'video' : 'MJPEG/gambar'}...
+                </p>
+                {streamFormat === 'video' && isHlsStream(activeStreamUrl) && (
+                  <p className="text-[11px] text-slate-400">
+                    HLS hanya berjalan pada browser dengan dukungan native.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         ) : (
           <div className="absolute inset-0 flex flex-col justify-between bg-slate-100 dark:bg-slate-950">
@@ -484,7 +825,7 @@ export function CameraFeed({
 
       <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
         <span className="text-slate-500 dark:text-slate-400">
-          Tampilan: {sourceMode === 'simulation' ? 'Simulasi' : sourceMode === 'on-device' ? 'On-device' : 'Stream'}
+          Tampilan: {sourceStatusLabel}
         </span>
         <div className="flex items-center gap-1.5">
           <span className="text-slate-500 dark:text-slate-400">Terdeteksi:</span>
