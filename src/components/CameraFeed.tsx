@@ -41,6 +41,19 @@ function stopMediaStream(stream: MediaStream | null) {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
+function inferFacingModeFromLabel(label: string): CameraFacingMode | null {
+  const normalizedLabel = label.toLocaleLowerCase('id-ID');
+
+  if (/\b(belakang|back|rear|environment)\b/.test(normalizedLabel)) {
+    return 'environment';
+  }
+  if (/\b(depan|front|user)\b/.test(normalizedLabel)) {
+    return 'user';
+  }
+
+  return null;
+}
+
 function getCameraErrorMessage(error: unknown) {
   if (error instanceof DOMException) {
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
@@ -77,6 +90,7 @@ export function CameraFeed({
   const [retryGeneration, setRetryGeneration] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const cameraDevicesRef = useRef<CameraDeviceDescriptor[]>([]);
   const requestGenerationRef = useRef(0);
 
   const categoryMeta = currentDetection
@@ -90,6 +104,11 @@ export function CameraFeed({
       videoRef.current.srcObject = null;
     }
   }, []);
+
+  // A selected device overrides the facing shortcut in the constraints, so a
+  // facing change must not restart the stream while a device is selected.
+  // This keeps device-derived mirror defaults from triggering a second open.
+  const facingForConstraints = selectedDeviceId ? null : facingMode;
 
   useEffect(() => {
     if (sourceMode !== 'on-device') {
@@ -128,7 +147,7 @@ export function CameraFeed({
             },
             audio: false,
           });
-        } else if (facingMode === 'environment') {
+        } else if (facingForConstraints === 'environment') {
           try {
             stream = await navigator.mediaDevices.getUserMedia({
               video: {
@@ -165,6 +184,19 @@ export function CameraFeed({
         }
 
         streamRef.current = stream;
+        if (selectedDeviceId) {
+          const selectedDevice = cameraDevicesRef.current.find(
+            (device) => device.deviceId === selectedDeviceId
+          );
+          const activeFacingMode =
+            stream.getVideoTracks()[0]?.getSettings().facingMode ??
+            (selectedDevice ? inferFacingModeFromLabel(selectedDevice.label) : null);
+
+          if (activeFacingMode === 'user' || activeFacingMode === 'environment') {
+            setFacingMode(activeFacingMode);
+            setIsMirrorEnabled(activeFacingMode === 'user');
+          }
+        }
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           await videoRef.current.play().catch(() => undefined);
@@ -174,15 +206,15 @@ export function CameraFeed({
         if (navigator.mediaDevices.enumerateDevices) {
           const devices = await navigator.mediaDevices.enumerateDevices();
           if (!disposed && requestId === requestGenerationRef.current) {
-            setCameraDevices(
-              devices
-                .filter((device) => device.kind === 'videoinput')
-                .map((device, index) => ({
-                  deviceId: device.deviceId,
-                  groupId: device.groupId,
-                  label: device.label || `Kamera ${index + 1}`,
-                }))
-            );
+            const nextDevices = devices
+              .filter((device) => device.kind === 'videoinput')
+              .map((device, index) => ({
+                deviceId: device.deviceId,
+                groupId: device.groupId,
+                label: device.label || `Kamera ${index + 1}`,
+              }));
+            cameraDevicesRef.current = nextDevices;
+            setCameraDevices(nextDevices);
           }
         }
       } catch (error) {
@@ -201,7 +233,7 @@ export function CameraFeed({
       requestGenerationRef.current += 1;
       releaseActiveStream();
     };
-  }, [facingMode, releaseActiveStream, retryGeneration, selectedDeviceId, sourceMode]);
+  }, [facingForConstraints, releaseActiveStream, retryGeneration, selectedDeviceId, sourceMode]);
 
   const selectFacingMode = (nextFacingMode: CameraFacingMode) => {
     setFacingMode(nextFacingMode);
