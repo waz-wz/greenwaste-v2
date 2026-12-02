@@ -10,7 +10,7 @@ export type BinAlertStatus = 'Aman' | 'Hampir Penuh' | 'Penuh!';
 
 export type SystemMode = 'AUTO' | 'MANUAL';
 
-export type CameraSourceMode = 'simulation' | 'on-device' | 'stream';
+export type CameraSourceMode = 'simulation' | 'on-device' | 'usb' | 'stream';
 
 export type CameraFacingMode = 'user' | 'environment';
 
