@@ -11,16 +11,18 @@ interface CameraFeedProps {
   currentDetection: DetectionEvent | null;
   isEmergencyStopped: boolean;
   conveyorSpeed: number;
-  isPaused: boolean;
-  onTogglePause: () => void;
+  isPaused?: boolean;
+  onTogglePause?: () => void;
+  readOnly?: boolean;
 }
 
 export function CameraFeed({
   currentDetection,
   isEmergencyStopped,
   conveyorSpeed,
-  isPaused,
+  isPaused = false,
   onTogglePause,
+  readOnly = false,
 }: CameraFeedProps) {
   const [sourceMode, setSourceMode] = useState<'sim' | 'webcam'>('sim');
   const [webcamError, setWebcamError] = useState<string | null>(null);
@@ -97,66 +99,87 @@ export function CameraFeed({
           <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
             <Camera className="w-4 h-4" />
           </div>
-          <span className="font-bold text-sm text-slate-800 dark:text-white">
+          <span className="font-bold text-sm sm:text-base text-slate-800 dark:text-white">
             Kamera Pemilah
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Pause / Play button */}
-          <button
-            type="button"
-            onClick={onTogglePause}
-            title={isPaused ? 'Lanjutkan' : 'Jeda Sebentar'}
+        {readOnly ? (
+          <div
             className={cn(
-              'flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors',
-              isPaused
-                ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-300'
-                : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+              'flex items-center gap-2 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold border',
+              isEmergencyStopped
+                ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300'
             )}
           >
-            {isPaused ? (
-              <>
-                <Play className="w-3 h-3" />
-                <span>Lanjut</span>
-              </>
-            ) : (
-              <>
-                <Pause className="w-3 h-3" />
-                <span>Jeda</span>
-              </>
-            )}
-          </button>
-
-          {/* Source Toggle: Simulasi vs Kamera Laptop */}
-          <div className="flex items-center bg-slate-200/70 dark:bg-slate-800 rounded-lg p-0.5 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setSourceMode('sim')}
+            <span
               className={cn(
-                'px-2.5 py-1 rounded-md transition-all',
-                sourceMode === 'sim'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                'w-2 h-2 rounded-full',
+                isEmergencyStopped ? 'bg-rose-500' : 'bg-emerald-500 animate-pulse'
               )}
-            >
-              Simulasi
-            </button>
-            <button
-              type="button"
-              onClick={() => setSourceMode('webcam')}
-              className={cn(
-                'flex items-center gap-1 px-2.5 py-1 rounded-md transition-all',
-                sourceMode === 'webcam'
-                  ? 'bg-emerald-600 text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              )}
-            >
-              <Video className="w-3 h-3" />
-              <span>Kamera</span>
-            </button>
+            />
+            <span>{isEmergencyStopped ? 'Kamera Berhenti' : 'Siaran Langsung'}</span>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            {/* Pause / Play button */}
+            {onTogglePause && (
+              <button
+                type="button"
+                onClick={onTogglePause}
+                title={isPaused ? 'Lanjutkan' : 'Jeda Sebentar'}
+                className={cn(
+                  'flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors',
+                  isPaused
+                    ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/40 dark:text-amber-300'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                )}
+              >
+                {isPaused ? (
+                  <>
+                    <Play className="w-3 h-3" />
+                    <span>Lanjut</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="w-3 h-3" />
+                    <span>Jeda</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {/* Source Toggle: Simulasi vs Kamera Laptop */}
+            <div className="flex items-center bg-slate-200/70 dark:bg-slate-800 rounded-lg p-0.5 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setSourceMode('sim')}
+                className={cn(
+                  'px-2.5 py-1 rounded-md transition-all',
+                  sourceMode === 'sim'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                )}
+              >
+                Simulasi
+              </button>
+              <button
+                type="button"
+                onClick={() => setSourceMode('webcam')}
+                className={cn(
+                  'flex items-center gap-1 px-2.5 py-1 rounded-md transition-all',
+                  sourceMode === 'webcam'
+                    ? 'bg-emerald-600 text-white shadow-sm font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                )}
+              >
+                <Video className="w-3 h-3" />
+                <span>Kamera</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 16:9 Viewport */}
@@ -300,28 +323,40 @@ export function CameraFeed({
         {isEmergencyStopped && (
           <div className="absolute inset-0 bg-rose-900/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-20">
             <AlertCircle className="w-10 h-10 text-white mb-2" />
-            <h3 className="text-lg font-bold text-white">
+            <h3 className="text-lg sm:text-xl font-bold text-white">
               Mesin Sedang Berhenti
             </h3>
-            <p className="text-xs text-rose-100 max-w-xs mt-1">
-              Tekan tombol &ldquo;Nyalakan Lagi&rdquo; di pojok kanan atas untuk melanjutkan.
+            <p className="text-sm sm:text-base text-rose-100 max-w-xs mt-1">
+              {readOnly
+                ? 'Mesin sedang dimatikan sementara oleh pengurus.'
+                : 'Tekan tombol "Nyalakan Mesin" di pojok kanan atas untuk melanjutkan.'}
             </p>
           </div>
         )}
       </div>
 
       {/* Footer Info */}
-      <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
-        <span className="text-slate-500 dark:text-slate-400">
-          {sourceMode === 'webcam' ? 'Tampilan: Kamera Laptop' : 'Tampilan: Simulasi'}
+      <div
+        className={cn(
+          'px-4 py-2.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2',
+          readOnly ? 'text-sm sm:text-base' : 'text-xs'
+        )}
+      >
+        <span className="text-slate-600 dark:text-slate-400">
+          {readOnly
+            ? 'Pantauan Langsung Jalur Pemilah'
+            : sourceMode === 'webcam'
+            ? 'Tampilan: Kamera Laptop'
+            : 'Tampilan: Simulasi'}
         </span>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-slate-500 dark:text-slate-400">Terdeteksi:</span>
+          <span className="text-slate-600 dark:text-slate-400">Terdeteksi:</span>
           {currentDetection && !isEmergencyStopped ? (
             <span
               className={cn(
-                'font-bold px-2.5 py-0.5 rounded-full text-xs',
+                'font-bold px-2.5 py-0.5 rounded-full',
+                readOnly ? 'text-sm sm:text-base' : 'text-xs',
                 categoryMeta?.lightTextClass
               )}
               style={{

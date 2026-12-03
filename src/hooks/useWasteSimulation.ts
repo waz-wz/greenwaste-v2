@@ -9,7 +9,7 @@ import {
   SystemTelemetry,
   SystemMode,
 } from '@/types';
-import { WASTE_CATEGORIES, INITIAL_BINS } from '@/constants/wasteConfig';
+import { WASTE_CATEGORIES, INITIAL_BINS, getBinAlertStatus } from '@/constants/wasteConfig';
 
 const CATEGORY_KEYS: WasteCategory[] = ['Kaca', 'Kardus', 'Kertas', 'Logam', 'Organik', 'Plastik'];
 
@@ -121,7 +121,7 @@ export function useWasteSimulation() {
         if (bin.id === category) {
           const nextItems = bin.itemCount + 1;
           const nextCap = Math.min(100, Math.round((nextItems / bin.maxItems) * 100));
-          const status = nextCap >= 95 ? 'Penuh!' : nextCap >= 80 ? 'Hampir Penuh' : 'Aman';
+          const status = getBinAlertStatus(nextCap);
           return {
             ...bin,
             itemCount: nextItems,
@@ -282,7 +282,7 @@ export function useWasteSimulation() {
               ...b,
               capacityPercent: 0,
               itemCount: 0,
-              status: 'Aman',
+              status: 'Masih Muat',
             }
           : b
       )

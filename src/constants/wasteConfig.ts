@@ -1,4 +1,4 @@
-import { WasteCategory, BinStatus } from '@/types';
+import { WasteCategory, BinStatus, BinAlertStatus } from '@/types';
 
 export interface CategoryMetadata {
   id: WasteCategory;
@@ -8,6 +8,12 @@ export interface CategoryMetadata {
   lightTextClass: string;
   servoTargetAngle: number;
   sampleItems: { name: string }[];
+}
+
+export function getBinAlertStatus(capacityPercent: number): BinAlertStatus {
+  if (capacityPercent >= 90) return 'Penuh!';
+  if (capacityPercent >= 75) return 'Hampir Penuh';
+  return 'Masih Muat';
 }
 
 export const WASTE_CATEGORIES: Record<WasteCategory, CategoryMetadata> = {
@@ -106,7 +112,7 @@ export const INITIAL_BINS: BinStatus[] = [
     capacityPercent: 42,
     itemCount: 42,
     maxItems: 100,
-    status: 'Aman',
+    status: 'Masih Muat',
     color: '#06b6d4',
     bgRgba: 'rgba(6, 182, 212, 0.12)',
     borderColor: 'rgba(6, 182, 212, 0.35)',
@@ -119,7 +125,7 @@ export const INITIAL_BINS: BinStatus[] = [
     capacityPercent: 58,
     itemCount: 58,
     maxItems: 100,
-    status: 'Aman',
+    status: 'Masih Muat',
     color: '#d97706',
     bgRgba: 'rgba(217, 119, 6, 0.12)',
     borderColor: 'rgba(217, 119, 6, 0.35)',
@@ -145,7 +151,7 @@ export const INITIAL_BINS: BinStatus[] = [
     capacityPercent: 35,
     itemCount: 35,
     maxItems: 100,
-    status: 'Aman',
+    status: 'Masih Muat',
     color: '#64748b',
     bgRgba: 'rgba(100, 116, 139, 0.15)',
     borderColor: 'rgba(100, 116, 139, 0.35)',
@@ -158,7 +164,7 @@ export const INITIAL_BINS: BinStatus[] = [
     capacityPercent: 48,
     itemCount: 72,
     maxItems: 150,
-    status: 'Aman',
+    status: 'Masih Muat',
     color: '#10b981',
     bgRgba: 'rgba(16, 185, 129, 0.12)',
     borderColor: 'rgba(16, 185, 129, 0.35)',
@@ -171,7 +177,7 @@ export const INITIAL_BINS: BinStatus[] = [
     capacityPercent: 92,
     itemCount: 184,
     maxItems: 200,
-    status: 'Hampir Penuh',
+    status: 'Penuh!',
     color: '#f59e0b',
     bgRgba: 'rgba(245, 158, 11, 0.12)',
     borderColor: 'rgba(245, 158, 11, 0.35)',

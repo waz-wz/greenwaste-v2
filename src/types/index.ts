@@ -6,7 +6,7 @@ export type WasteCategory =
   | 'Organik'
   | 'Plastik';
 
-export type BinAlertStatus = 'Aman' | 'Hampir Penuh' | 'Penuh!';
+export type BinAlertStatus = 'Masih Muat' | 'Hampir Penuh' | 'Penuh!';
 
 export type SystemMode = 'AUTO' | 'MANUAL';
 
@@ -72,4 +72,18 @@ export interface SystemTelemetry {
   dominantCategory: WasteCategory;
   dominantPercentage: number;
   uptimeSeconds: number;
+}
+
+export interface AdminReply {
+  message: string;
+  repliedAt: string;
+}
+
+export interface ReviewEntry {
+  id: string;
+  name: string;
+  rating: number; // 1 - 5
+  message: string;
+  createdAt: string;
+  adminReply?: AdminReply;
 }
