@@ -6,7 +6,8 @@ import { PublicShell } from '@/components/PublicShell';
 import { CameraFeed } from '@/components/CameraFeed';
 
 export function LiveCamView() {
-  const { currentDetection, isEmergencyStopped, conveyorSpeed } = useWaste();
+  const { currentDetection, isEmergencyStopped, conveyorSpeed, cameraSource, ipCamera } =
+    useWaste();
 
   return (
     <PublicShell>
@@ -24,6 +25,8 @@ export function LiveCamView() {
           currentDetection={currentDetection}
           isEmergencyStopped={isEmergencyStopped}
           conveyorSpeed={conveyorSpeed}
+          cameraSource={cameraSource}
+          ipCamera={ipCamera}
           readOnly
         />
       </section>

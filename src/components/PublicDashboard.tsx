@@ -8,10 +8,15 @@ import { BinCapacityCards } from '@/components/BinCapacityCards';
 import { TelemetrySummaryCard } from '@/components/TelemetrySummaryCard';
 
 export function PublicDashboard() {
-  const { isEmergencyStopped, telemetry, bins } = useWaste();
+  const { isEmergencyStopped, telemetry, bins, error } = useWaste();
 
   return (
     <PublicShell>
+      {error && (
+        <div className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200">
+          Data mesin belum tersambung ke server: {error}
+        </div>
+      )}
       {/* Bagian 1: Status Mesin (Read-Only, Kontras & Besar) */}
       <section aria-label="Status Mesin">
         {isEmergencyStopped ? (

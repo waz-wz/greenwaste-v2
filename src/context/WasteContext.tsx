@@ -1,17 +1,15 @@
 'use client';
 
 import React, { createContext, useContext } from 'react';
-import { useWasteSimulation } from '@/hooks/useWasteSimulation';
+import { useWasteSystem } from '@/hooks/useWasteSystem';
 
-type WasteContextValue = ReturnType<typeof useWasteSimulation>;
+type WasteContextValue = ReturnType<typeof useWasteSystem>;
 
 const WasteContext = createContext<WasteContextValue | null>(null);
 
 export function WasteProvider({ children }: { children: React.ReactNode }) {
-  const simulation = useWasteSimulation();
-  return (
-    <WasteContext.Provider value={simulation}>{children}</WasteContext.Provider>
-  );
+  const machine = useWasteSystem();
+  return <WasteContext.Provider value={machine}>{children}</WasteContext.Provider>;
 }
 
 export function useWaste() {

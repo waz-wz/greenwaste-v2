@@ -9,6 +9,7 @@ Aplikasi web dashboard monitoring dan kontrol IoT untuk sistem pemilah sampah pi
 - **Icons**: Lucide React (`lucide-react`)
 - **Data Visualization**: Recharts (`recharts`)
 - **Utilities**: `clsx`, `tailwind-merge` (`cn` helper)
+- **Backend**: FastAPI + ONNX Runtime (`../greenwaste-api`)
 
 ## 🎨 Color-Coding Paten 6 Kelas Sampah
 
@@ -24,35 +25,43 @@ Aplikasi web dashboard monitoring dan kontrol IoT untuk sistem pemilah sampah pi
 ## 🚀 Fitur Utama
 
 1. **Header / Navbar**:
-   - Status Koneksi Device: Live/Online (indikator hijau berkedip), Jitter Latensi (10–18ms), Camera FPS (27–30 FPS).
-   - Mode Toggle: "Auto Mode" vs "Manual Override".
+   - Status Koneksi Device: Live/Online, latensi dan FPS dikirim oleh backend.
+   - Mode Toggle: "Auto Mode" vs "Manual Override" (diproses backend).
    - Emergency Stop Button: Pemutus sirkuit darurat interaktif dengan modal konfirmasi dan status "EMERGENCY HALTED".
-   - Kontrol Simulasi: Tombol Play/Pause dan kecepatan simulasi (1x, 2x) untuk kemudahan demo.
+   - Kontrol Simulasi: Tombol Jeda dan kecepatan konveyor dikirim ke backend.
 
-2. **Panel Kiri (Monitoring Kamera & Kontrol Aktuator)**:
-   - Viewport Live Camera Feed berasio 16:9 dengan simulasi conveyor belt bergerak.
-   - Dynamic Laser Scanner Sweep & Optical ROI Grid.
-   - Real-Time Bounding Box AI Vision Overlay (YOLOv8 Edge): Label kelas, Confidence Score (e.g., `Plastik - 96%`), estimasi berat, dan koordinat dinamis.
-   - Actuator Status Card: Kecepatan conveyor (cm/s), sudut defleksi servo (-75° s/d +75°), dan siklus operasi.
-   - Manual Override Controls: 6 tombol aksi instan untuk memicu aktuator servo secara langsung ke masing-masing bin (hanya dapat ditekan saat mode Manual aktif).
+2. **Panel Admin (Floating Menu 5 Halaman)**:
+   - `/admin` Dashboard: status mesin, telemetri, isi tong read-only.
+   - `/admin/setting` Setting: sumber kamera (simulasi/webcam/IP cam), URL + token IP cam, kecepatan konveyor, sudut armbot per kategori, jeda simulasi, mode manual, kosongkan tong.
+   - `/admin/statistik` Statistik: ringkasan API `/stats/summary`, komposisi deteksi, grafik isi tong.
+   - `/admin/ulasan` Ulasan: moderasi balas/hapus ulasan warga.
+   - `/admin/live-cam` Live Cam: kamera admin + kirim frame webcam.
+   - Semua route admin memakai `AdminShell` (PIN gate + Navbar admin + floating menu yang sama dengan publik).
 
-3. **Panel Kanan (Metrik Kapasitas & Telemetri Wadah)**:
-   - 6 Cards Kapasitas Bin: Indikator persentase volume (0–100%), berat sampah vs kapasitas maksimal, badge status ("Aman", "Hampir Penuh" >80%, "Penuh!" >95%), dan tombol reset/kosongkan wadah.
-   - Total Counter Card: Total sampah terpilah hari ini, kategori paling dominan (% share), dan throughput sortir per jam.
-   - Chart Komposisi: Recharts interaktif yang dapat diubah antara Donut Chart dan Bar Chart dengan custom glassmorphism tooltip.
+3. **Halaman Publik (Floating Menu)**:
+   - `/` Landing Page: penjelasan alat, cara kerja, form ulasan bintang, daftar ulasan + balasan admin.
+   - `/dashboard` Dashboard warga: status mesin, 6 kartu kapasitas tong, total sampah hari ini, kategori dominan.
+   - `/live-cam` Live Cam read-only: kamera mesin, overlay bounding box, status siaran.
 
-4. **Panel Bawah (Recent Event Logs)**:
-   - Tabel audit trail real-time: Timestamp, Event ID, nama item, badge kategori warna paten, confidence bar, target bin, dan status pemilahan.
-   - Filter cepat kategori (Semua, Kaca, Kardus, Kertas, Logam, Organik, Plastik).
-   - Fitur pencarian teks dan tombol export ke CSV.
+4. **Kamera & Inference**:
+   - Viewport 16:9 dengan simulasi conveyor belt dan overlay bounding box dari backend.
+   - Mode webcam: browser ambil frame JPEG tiap 1,5 detik lalu kirim ke `WS /ws/detections?save=true`; hasil inference langsung memperbarui state mesin.
 
-5. **Mock / Simulation Engine**:
-   - Built-in React Hook (`useWasteSimulation`) yang mensimulasikan aliran item sampah, pergerakan aktuator, pengisian wadah, dan update log secara otomatis.
+5. **Backend-Driven State**:
+   - `useWasteSystem` polling `GET /api/v1/system` setiap 1,5 detik untuk mode, tong, aktuator, telemetri, dan deteksi aktif.
+   - Kamera laptop mengirim frame ke `WS /ws/detections`; hasil inference dan update tong diproses backend.
+   - Ulasan warga serta PIN admin memakai REST API, bukan `localStorage`.
+   - Tombol kontrol admin memanggil `POST /api/v1/system/*`; backend mengembalikan snapshot terbaru.
 
 ## 💻 Cara Menjalankan
 
+Jalankan backend lebih dulu (lihat `greenwaste-api/README.md`), lalu:
+
 ```bash
-# Jalankan development server
+cp .env.example .env.local
+# sesuaikan NEXT_PUBLIC_API_BASE_URL bila backend bukan localhost:8000
+
+npm install
 npm run dev
 ```
 

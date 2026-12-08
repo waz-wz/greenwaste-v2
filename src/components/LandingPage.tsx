@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { reviewService } from '@/services/reviewService';
+import { errorMessage } from '@/lib/api';
 import { ReviewEntry } from '@/types';
 import { PublicShell } from '@/components/PublicShell';
 import { cn } from '@/lib/utils';
@@ -48,6 +49,8 @@ const HOW_IT_WORKS_STEPS = [
 
 export function LandingPage() {
   const [reviews, setReviews] = useState<ReviewEntry[]>([]);
+  const [isLoadingReviews, setIsLoadingReviews] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [name, setName] = useState('');
   const [rating, setRating] = useState<number>(5);
   const [message, setMessage] = useState('');
@@ -55,10 +58,27 @@ export function LandingPage() {
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   useEffect(() => {
-    setReviews(reviewService.getReviews());
+    let active = true;
+    reviewService
+      .getReviews()
+      .then((items) => {
+        if (active) setReviews(items);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setFormError(errorMessage(err, 'Gagal memuat ulasan warga.'));
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingReviews(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setSubmitSuccess(false);
@@ -72,14 +92,21 @@ export function LandingPage() {
       return;
     }
 
-    const updated = reviewService.addReview({ name, rating, message });
-    setReviews(updated);
-    setName('');
-    setRating(5);
-    setMessage('');
-    setSubmitSuccess(true);
+    setIsSubmitting(true);
+    try {
+      const updated = await reviewService.addReview({ name, rating, message });
+      setReviews(updated);
+      setName('');
+      setRating(5);
+      setMessage('');
+      setSubmitSuccess(true);
 
-    setTimeout(() => setSubmitSuccess(false), 4000);
+      setTimeout(() => setSubmitSuccess(false), 4000);
+    } catch (err) {
+      setFormError(errorMessage(err, 'Ulasan gagal dikirim. Coba lagi.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -283,10 +310,11 @@ export function LandingPage() {
 
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-base font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm active:scale-[0.99] transition-all"
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-base font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Send className="w-5 h-5" />
-              <span>Kirim Ulasan</span>
+              <span>{isSubmitting ? 'Mengirim Ulasan...' : 'Kirim Ulasan'}</span>
             </button>
           </form>
 
@@ -296,7 +324,11 @@ export function LandingPage() {
               Kata Warga &amp; Ibu PKK ({reviews.length})
             </h3>
 
-            {reviews.length === 0 ? (
+            {isLoadingReviews ? (
+              <div className="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-base text-slate-500 dark:text-slate-400">
+                Memuat ulasan warga...
+              </div>
+            ) : reviews.length === 0 ? (
               <div className="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-base text-slate-500 dark:text-slate-400">
                 Belum ada ulasan. Jadilah yang pertama memberikan masukan!
               </div>
