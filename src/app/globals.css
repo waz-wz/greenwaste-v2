@@ -33,3 +33,89 @@ body {
 .dark ::-webkit-scrollbar-thumb:hover {
   background: #334155;
 }
+
+/* ------------------------------------------------------------------ */
+/* Animasi pemantauan conveyor (dipakai halaman /monitor/v1..v3)       */
+/* ------------------------------------------------------------------ */
+
+/* Permukaan belt yang bergerak (garis diagonal) */
+@keyframes gw-belt-flow {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -48px;
+  }
+}
+
+.gw-belt {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.28) 0 10px,
+    rgba(148, 163, 184, 0.04) 10px 26px
+  );
+  animation: gw-belt-flow 1.2s linear infinite;
+}
+
+/* Satu item berjalan dari kanan ke kiri di atas belt */
+@keyframes gw-item-travel {
+  0% {
+    left: 100%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: -20%;
+    opacity: 0;
+  }
+}
+
+.gw-item-travel {
+  animation: gw-item-travel 5s linear infinite;
+}
+
+/* Rel panjang: marquee dua salinan konten */
+@keyframes gw-rail-flow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.gw-rail-track {
+  animation: gw-rail-flow 24s linear infinite;
+  will-change: transform;
+}
+
+/* Denyut halus untuk penanda item aktif */
+@keyframes gw-pulse-ring {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.gw-pulse-ring {
+  animation: gw-pulse-ring 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gw-belt,
+  .gw-item-travel,
+  .gw-rail-track,
+  .gw-pulse-ring {
+    animation: none !important;
+  }
+}

@@ -23,6 +23,19 @@ export interface IpCameraInfo {
   lastFrameAt: string | null;
 }
 
+/** Sumber kamera lokal untuk konsol V1 lama (/monitor/v1). */
+export type CameraSourceMode = 'simulation' | 'on-device' | 'usb' | 'stream';
+
+export type CameraFacingMode = 'user' | 'environment';
+
+export type CameraStreamFormat = 'video' | 'image';
+
+export interface CameraDeviceDescriptor {
+  deviceId: string;
+  label: string;
+  groupId: string;
+}
+
 export interface BoundingBox {
   x: number;      // percentage (0-100)
   y: number;      // percentage (0-100)

@@ -31,3 +31,6 @@ yarn-error.log*
 
 # Dev
 .dev/
+
+# local agent workspace (never commit)
+/.work/
