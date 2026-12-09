@@ -16,6 +16,8 @@ interface PublicShellProps {
   menu?: boolean;
   /** Footer mengikuti frame: landing (4 kolom + compact), compact, atau tanpa footer. */
   footer?: FooterVariant;
+  /** Teks footer compact di mobile; default versi dashboard/live cam. */
+  footerNote?: string;
 }
 
 const PUBLIC_LINKS = [
@@ -48,7 +50,12 @@ function DevelopmentBadge() {
   );
 }
 
-export function PublicShell({ children, menu = false, footer = 'compact' }: PublicShellProps) {
+export function PublicShell({
+  children,
+  menu = false,
+  footer = 'compact',
+  footerNote = '© 2026 GreenWaste · Tahap development · data simulasi',
+}: PublicShellProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -61,7 +68,12 @@ export function PublicShell({ children, menu = false, footer = 'compact' }: Publ
   return (
     <div className="flex min-h-screen flex-col bg-gw-bg font-sans text-gw-ink">
       <header className="w-full bg-white">
-        <div className="flex h-16 w-full items-center justify-between px-4 py-3 lg:h-[76px] lg:px-12 lg:py-4">
+        <div
+          className={cn(
+            'flex w-full items-center justify-between px-4 py-2 lg:h-[76px] lg:px-12 lg:py-4',
+            menu ? 'h-16 py-3' : 'h-14'
+          )}
+        >
           <Link
             href="/"
             aria-label="GreenWaste — beranda"
@@ -207,10 +219,22 @@ export function PublicShell({ children, menu = false, footer = 'compact' }: Publ
       )}
 
       {footer !== 'none' && (
-        <footer className="w-full bg-gw-bg px-5 pb-20 pt-5 lg:hidden">
+        <footer
+          className={cn(
+            'w-full bg-gw-bg px-5 lg:hidden',
+            footer === 'landing' ? 'pb-20 pt-5' : 'pb-[76px] pt-4'
+          )}
+        >
           <div className="flex flex-col gap-2">
-            <span className="text-[16px] font-bold text-gw-ink">GreenWaste</span>
-            <p className="text-[12px] text-gw-soft">© 2026 GreenWaste · Tahap development · data simulasi</p>
+            <span
+              className={cn(
+                'font-bold text-gw-ink',
+                footer === 'landing' ? 'text-[16px] leading-[22px]' : 'text-[12px] leading-4'
+              )}
+            >
+              GreenWaste
+            </span>
+            <p className="text-[12px] leading-[1.5] text-gw-soft">{footerNote}</p>
           </div>
         </footer>
       )}
