@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Star, X } from 'lucide-react';
+import { Check, Star, X } from 'lucide-react';
 import { reviewService } from '@/services/reviewService';
 import { errorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -94,19 +94,19 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center px-4 pb-[92px] sm:items-center sm:pb-4">
       <button
         type="button"
         aria-label="Tutup panel feedback"
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+        className="absolute inset-0 cursor-default bg-transparent"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        className="relative max-h-[85vh] w-full max-w-[360px] overflow-y-auto rounded-[24px] border border-gw-border bg-white shadow-[0_16px_40px_rgba(11,18,32,0.12)]"
+        className="relative max-h-[calc(100vh-190px)] w-full max-w-[360px] overflow-y-auto rounded-[24px] border border-gw-border bg-white shadow-[0_16px_40px_rgba(11,18,32,0.12)] sm:max-h-[85vh]"
       >
         <div className="flex items-center justify-between gap-3 bg-gw-primary px-5 py-4">
           <div className="flex flex-col gap-1">
@@ -212,8 +212,14 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
               type="checkbox"
               checked={anonymous}
               onChange={(event) => setAnonymous(event.target.checked)}
-              className="h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none rounded border border-gw-border bg-white checked:border-gw-accent checked:bg-gw-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
+              className="peer sr-only"
             />
+            <span
+              aria-hidden="true"
+              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-lg border border-gw-border bg-white transition-colors peer-checked:border-gw-accent peer-checked:bg-gw-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gw-primary"
+            >
+              {anonymous && <Check className="h-3 w-3 text-white" strokeWidth={3.2} />}
+            </span>
             <span className="text-[12px] font-medium text-gw-body">Kirim sebagai anonim</span>
           </label>
 

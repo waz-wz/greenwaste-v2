@@ -1,61 +1,52 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  LayoutDashboard,
-  Video,
-  Sparkles,
-  Smartphone,
-  Recycle,
-  Star,
-  Send,
-  MessageSquareHeart,
-  ShieldCheck,
-} from 'lucide-react';
+import { Star, ShieldCheck } from 'lucide-react';
 import { reviewService } from '@/services/reviewService';
-import { errorMessage } from '@/lib/api';
 import { ReviewEntry } from '@/types';
+import { WASTE_CATEGORIES } from '@/constants/wasteConfig';
 import { PublicShell } from '@/components/PublicShell';
 import { cn } from '@/lib/utils';
 
 const HOW_IT_WORKS_STEPS = [
   {
-    step: '1',
-    title: 'Masukkan Sampah',
-    description:
-      'Ibu-ibu atau warga cukup meletakkan sampah ke jalur masuk mesin tanpa repot memilah manual.',
-    icon: Recycle,
-    accentClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400',
+    step: '01',
+    title: 'Sampah masuk',
+    description: 'Sampah dari TPA dimasukkan ke jalur conveyor.',
   },
   {
-    step: '2',
-    title: 'Mesin Memilah Otomatis',
-    description:
-      'Kamera pintar mengenali 6 jenis sampah (Kaca, Kardus, Kertas, Logam, Organik, Plastik) secara otomatis.',
-    icon: Sparkles,
-    accentClass: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400',
+    step: '02',
+    title: 'Conveyor',
+    description: 'Belt membawa objek melewati stasiun kamera.',
   },
   {
-    step: '3',
-    title: 'Pantau Tong Lewat HP',
-    description:
-      'Cek isi setiap tong dari HP kapan saja sehingga petugas segera tahu jika tong hampir penuh.',
-    icon: Smartphone,
-    accentClass: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400',
+    step: '03',
+    title: 'Kamera & Vision',
+    description: 'Kamera menangkap objek, model mendeteksi posisinya.',
+  },
+  {
+    step: '04',
+    title: 'Klasifikasi',
+    description: 'Objek dikelompokkan ke enam kategori sampah.',
+  },
+  {
+    step: '05',
+    title: 'Arm robot',
+    description: 'Objek diambil dan dipindah ke penampungan.',
+  },
+  {
+    step: '06',
+    title: 'Penampungan',
+    description: 'Tercatat SORTED setelah arm mengonfirmasi.',
   },
 ];
 
 export function LandingPage() {
   const [reviews, setReviews] = useState<ReviewEntry[]>([]);
   const [isLoadingReviews, setIsLoadingReviews] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [name, setName] = useState('');
-  const [rating, setRating] = useState<number>(5);
-  const [message, setMessage] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [reviewsError, setReviewsError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -64,10 +55,8 @@ export function LandingPage() {
       .then((items) => {
         if (active) setReviews(items);
       })
-      .catch((err: unknown) => {
-        if (active) {
-          setFormError(errorMessage(err, 'Gagal memuat ulasan warga.'));
-        }
+      .catch(() => {
+        if (active) setReviewsError('Ulasan belum dapat dimuat.');
       })
       .finally(() => {
         if (active) setIsLoadingReviews(false);
@@ -78,319 +67,181 @@ export function LandingPage() {
     };
   }, []);
 
-  const handleSubmitReview = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-    setSubmitSuccess(false);
-
-    if (!name.trim()) {
-      setFormError('Mohon isi nama Anda terlebih dahulu.');
-      return;
-    }
-    if (!message.trim()) {
-      setFormError('Mohon tulis pesan atau masukan Anda.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const updated = await reviewService.addReview({ name, rating, message });
-      setReviews(updated);
-      setName('');
-      setRating(5);
-      setMessage('');
-      setSubmitSuccess(true);
-
-      setTimeout(() => setSubmitSuccess(false), 4000);
-    } catch (err) {
-      setFormError(errorMessage(err, 'Ulasan gagal dikirim. Coba lagi.'));
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
-    <PublicShell>
-      {/* Hero Section */}
-      <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
-        <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
-          <div className="flex-1 space-y-4 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
-              <Sparkles className="w-4 h-4" />
-              <span>Bank Sampah &amp; PKK Desa Bersih</span>
-            </div>
+    <PublicShell menu>
+      {/* Hero */}
+      <section className="w-full bg-gw-bg">
+        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-2 px-5 pb-8 pt-7 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-6 lg:pb-16 lg:pt-14">
+          <div className="flex flex-col items-start gap-4">
+            <span className="inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2">
+              <span className="h-[6px] w-[6px] rounded-full bg-gw-primary" aria-hidden="true" />
+              <span className="text-[12px] font-semibold text-gw-primary">Pemilahan otomatis · TPA</span>
+            </span>
 
-            <h2 className="text-[26px] sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
-              GreenWaste — Pemilah Sampah Otomatis untuk Warga
-            </h2>
+            <h1 className="w-full max-w-[350px] text-[28px] font-semibold leading-[1.16] tracking-[-0.8px] text-gw-ink lg:max-w-[520px] lg:text-[44px] lg:leading-[1.1] lg:tracking-[-1.4px]">
+              Pemilahan Sampah Otomatis untuk TPA
+            </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto md:mx-0">
-              Alat pintar yang membantu ibu-ibu PKK dan warga desa memilah sampah secara otomatis ke 6 tong berbeda, sekaligus memantau isi tong langsung dari HP.
+            <p className="w-full max-w-[340px] text-[16px] font-normal leading-[1.6] text-gw-body lg:max-w-[480px]">
+              Computer Vision, conveyor, dan arm robot memilah sampah secara otomatis.
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center md:justify-start gap-3 pt-2">
+            <div className="flex w-full max-w-[350px] flex-col gap-3 pt-1 lg:max-w-none lg:flex-row lg:items-center">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm transition-all active:scale-[0.99]"
+                className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-gw-primary px-6 text-[16px] font-semibold text-white transition-colors hover:bg-gw-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary lg:w-auto"
               >
-                <LayoutDashboard className="w-5 h-5" />
-                <span>Lihat Kondisi Tong</span>
+                Lihat Dashboard
               </Link>
-              <Link
-                href="/live-cam"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold text-slate-800 dark:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all active:scale-[0.99]"
+              <a
+                href="#cara-kerja"
+                className="flex min-h-[46px] w-full items-center justify-center rounded-xl border border-[#D8E1DC] bg-white px-6 text-[16px] font-semibold text-[#1E293B] transition-colors hover:bg-gw-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary lg:w-auto"
               >
-                <Video className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span>Tonton Live Cam</span>
-              </Link>
+                Cara Kerja
+              </a>
             </div>
-          </div>
 
-          <div className="w-32 h-32 sm:w-44 sm:h-44 flex items-center justify-center shrink-0">
-            <Image
-              src="/logo.svg"
-              alt="Ilustrasi Logo GreenWaste"
-              width={176}
-              height={176}
-              className="w-full h-full object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.3)] dark:drop-shadow-[0_6px_16px_rgba(255,255,255,0.35)]"
-              priority
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Cara Kerja Singkat (3 Langkah) */}
-      <section className="space-y-4" aria-label="Cara Kerja Singkat">
-        <div className="text-center sm:text-left">
-          <h2 className="text-[22px] sm:text-2xl font-bold text-slate-900 dark:text-white">
-            Cara Kerja Singkat
-          </h2>
-          <p className="text-base text-slate-600 dark:text-slate-400">
-            Cukup 3 langkah mudah untuk ikut memilah sampah bersama warga.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {HOW_IT_WORKS_STEPS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.step}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={cn(
-                      'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0',
-                      item.accentClass
-                    )}
-                  >
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <span className="text-sm font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                    Langkah {item.step}
-                  </span>
-                </div>
-
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Section Ulasan & Masukan Pengguna */}
-      <section
-        className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-6"
-        aria-label="Ulasan dan Masukan Pengguna"
-      >
-        <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <MessageSquareHeart className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-[20px] sm:text-2xl font-bold text-slate-900 dark:text-white">
-              Ulasan &amp; Masukan Pengguna
-            </h2>
-            <p className="text-base text-slate-600 dark:text-slate-400">
-              Bagikan pengalaman atau saran Ibu/Bapak agar alat ini makin bermanfaat.
+            <p className="text-[12px] text-gw-soft">
+              Tahap pengembangan · data dashboard masih simulasi
             </p>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Form Input Ulasan */}
-          <form
-            onSubmit={handleSubmitReview}
-            className="lg:col-span-5 space-y-4 bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5"
-          >
-            <div>
-              <label
-                htmlFor="reviewer-name"
-                className="block text-base font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-              >
-                Nama Anda
-              </label>
-              <input
-                id="reviewer-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Contoh: Bu Siti - RT 02"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
+          <div className="relative mt-4 h-[220px] w-full max-w-[350px] overflow-hidden rounded-2xl bg-[#0B1120] lg:mt-0 lg:max-w-none lg:aspect-[350/220] lg:h-auto">
+            <Image
+              src="/assets/figcraft/sorting-line.jpg"
+              alt="Arm robot memilah sampah di jalur conveyor"
+              fill
+              sizes="(min-width: 1024px) 520px, 350px"
+              className="object-cover"
+              priority
+            />
+            <div className="absolute inset-x-0 bottom-0 flex min-h-[48px] items-center justify-between bg-[rgba(11,17,32,0.85)] px-4">
+              <span className="text-[12px] font-semibold text-[#F8FAFC]">Conveyor Line A</span>
+              <span className="text-[12px] font-bold tracking-[1px] text-[#34D399]">LIVE</span>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div>
-              <span className="block text-base font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
-                Penilaian (Bintang)
-              </span>
-              <div className="flex items-center gap-1.5">
-                {[1, 2, 3, 4, 5].map((starValue) => {
-                  const active = starValue <= rating;
-                  return (
-                    <button
-                      key={starValue}
-                      type="button"
-                      onClick={() => setRating(starValue)}
-                      aria-label={`Beri ${starValue} bintang`}
-                      className="p-1 rounded-lg hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    >
+      {/* Cara kerja */}
+      <section
+        id="cara-kerja"
+        aria-labelledby="cara-kerja-title"
+        className="w-full border-y border-gw-border bg-white"
+      >
+        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-5 py-6 lg:px-6 lg:py-12">
+          <p className="text-[12px] font-semibold tracking-[1.5px] text-gw-primary">CARA KERJA</p>
+          <h2
+            id="cara-kerja-title"
+            className="w-full max-w-[330px] text-[20px] font-semibold leading-[1.2] text-gw-ink lg:max-w-none lg:text-[28px]"
+          >
+            Dari conveyor ke penampungan
+          </h2>
+
+          <ol className="mt-2 grid w-full gap-4 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6">
+            {HOW_IT_WORKS_STEPS.map((item) => (
+              <li key={item.step} className="flex w-full items-start gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[12px] font-bold text-gw-primary">
+                  {item.step}
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <h3 className="text-[16px] font-semibold text-gw-ink">{item.title}</h3>
+                  <p className="text-[12px] leading-[1.5] text-gw-muted lg:text-[13px]">{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Kategori */}
+      <section aria-labelledby="kategori-title" className="w-full bg-gw-bg">
+        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 px-5 py-6 lg:px-6 lg:py-12">
+          <p className="text-[12px] font-semibold tracking-[1.5px] text-gw-primary">KATEGORI</p>
+          <h2 id="kategori-title" className="text-[20px] font-semibold text-gw-ink lg:text-[28px]">
+            Enam kategori sampah
+          </h2>
+
+          <ul className="mt-1 grid w-full grid-cols-3 gap-2 lg:grid-cols-6">
+            {Object.values(WASTE_CATEGORIES).map((category) => (
+              <li
+                key={category.id}
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-gw-border bg-white p-3"
+              >
+                <span
+                  className="h-[9px] w-[9px] shrink-0 rounded-full"
+                  style={{ backgroundColor: category.color }}
+                  aria-hidden="true"
+                />
+                <span className="truncate text-[12px] font-semibold text-[#1E293B]">{category.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Ulasan warga (kirim masukan lewat tombol feedback) */}
+      <section aria-labelledby="ulasan-title" className="w-full border-t border-gw-border bg-white">
+        <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3 px-5 py-6 lg:px-6 lg:py-12">
+          <div className="flex flex-col gap-1">
+            <h2 id="ulasan-title" className="text-[20px] font-semibold text-gw-ink lg:text-[28px]">
+              Ulasan warga
+            </h2>
+            <p className="text-[12px] leading-[1.5] text-gw-muted lg:text-[14px]">
+              Masukan pengunjung dan balasan pengurus. Kirim masukan lewat tombol feedback di kanan bawah.
+            </p>
+          </div>
+
+          {isLoadingReviews ? (
+            <p className="rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
+              Memuat ulasan warga…
+            </p>
+          ) : reviewsError ? (
+            <p className="rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
+              {reviewsError}
+            </p>
+          ) : reviews.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
+              Belum ada ulasan. Jadilah yang pertama memberi masukan.
+            </p>
+          ) : (
+            <ul className="mt-1 flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:gap-4">
+              {reviews.map((review) => (
+                <li key={review.id} className="rounded-xl border border-gw-border bg-gw-bg p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-[13px] font-bold text-gw-ink">{review.name}</h3>
+                    <span className="text-[11px] text-gw-muted">{review.createdAt}</span>
+                  </div>
+                  <div
+                    className="mt-1 flex items-center gap-0.5"
+                    aria-label={`Rating ${review.rating} dari 5`}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => (
                       <Star
+                        key={star}
+                        aria-hidden="true"
                         className={cn(
-                          'w-8 h-8 transition-colors',
-                          active
-                            ? 'fill-amber-400 text-amber-400'
-                            : 'text-slate-300 dark:text-slate-700'
+                          'h-3.5 w-3.5',
+                          star <= review.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'fill-[#E2E8F0] text-[#E2E8F0]'
                         )}
                       />
-                    </button>
-                  );
-                })}
-                <span className="ml-2 text-base font-semibold text-slate-700 dark:text-slate-300">
-                  ({rating}/5)
-                </span>
-              </div>
-            </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[12px] leading-[1.6] text-gw-body">{review.message}</p>
 
-            <div>
-              <label
-                htmlFor="reviewer-message"
-                className="block text-base font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-              >
-                Pesan / Masukan
-              </label>
-              <textarea
-                id="reviewer-message"
-                rows={3}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tulis pendapat atau saran Anda di sini..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
-              />
-            </div>
-
-            {formError && (
-              <p className="text-base font-medium text-rose-600 dark:text-rose-400">
-                {formError}
-              </p>
-            )}
-
-            {submitSuccess && (
-              <p className="text-base font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
-                Terima kasih! Ulasan Anda sudah tersimpan.
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-base font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <Send className="w-5 h-5" />
-              <span>{isSubmitting ? 'Mengirim Ulasan...' : 'Kirim Ulasan'}</span>
-            </button>
-          </form>
-
-          {/* Daftar Ulasan Warga */}
-          <div className="lg:col-span-7 space-y-3">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-              Kata Warga &amp; Ibu PKK ({reviews.length})
-            </h3>
-
-            {isLoadingReviews ? (
-              <div className="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-base text-slate-500 dark:text-slate-400">
-                Memuat ulasan warga...
-              </div>
-            ) : reviews.length === 0 ? (
-              <div className="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-base text-slate-500 dark:text-slate-400">
-                Belum ada ulasan. Jadilah yang pertama memberikan masukan!
-              </div>
-            ) : (
-              <div className="space-y-3.5 max-h-[480px] overflow-y-auto pr-1">
-                {reviews.map((rev) => (
-                  <article
-                    key={rev.id}
-                    className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-2.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="font-bold text-base text-slate-900 dark:text-white">
-                        {rev.name}
-                      </h4>
-                      <span className="text-sm text-slate-500 dark:text-slate-400">
-                        {rev.createdAt}
+                  {review.adminReply && (
+                    <div className="mt-2 rounded-lg border-l-2 border-gw-primary bg-[#ECFDF5] p-3">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-gw-primary">
+                        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                        Balasan pengurus
                       </span>
+                      <p className="mt-1 text-[12px] leading-[1.6] text-gw-body">{review.adminReply.message}</p>
                     </div>
-
-                    <div
-                      className="flex items-center gap-0.5"
-                      aria-label={`Rating ${rev.rating} dari 5`}
-                    >
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          className={cn(
-                            'w-4 h-4',
-                            star <= rev.rating
-                              ? 'fill-amber-400 text-amber-400'
-                              : 'text-slate-300 dark:text-slate-700'
-                          )}
-                        />
-                      ))}
-                    </div>
-
-                    <p className="text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                      {rev.message}
-                    </p>
-
-                    {/* Balasan Pengurus / Admin (Menjorok ke dalam) */}
-                    {rev.adminReply && (
-                      <div className="ml-4 sm:ml-6 mt-2 p-3.5 rounded-r-2xl rounded-bl-2xl border-l-4 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/35 space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>Balasan Pengurus / Admin</span>
-                          </span>
-                          <span className="text-xs text-emerald-800/80 dark:text-emerald-300/80">
-                            {rev.adminReply.repliedAt}
-                          </span>
-                        </div>
-                        <p className="text-base text-slate-800 dark:text-slate-200 leading-relaxed">
-                          {rev.adminReply.message}
-                        </p>
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
     </PublicShell>
