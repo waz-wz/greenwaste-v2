@@ -60,8 +60,8 @@ export function PublicShell({ children, menu = false, footer = 'compact' }: Publ
 
   return (
     <div className="flex min-h-screen flex-col bg-gw-bg font-sans text-gw-ink">
-      <header className="w-full border-b border-gw-border bg-white">
-        <div className="mx-auto flex min-h-[64px] w-full max-w-[1440px] items-center justify-between px-4 py-3 lg:min-h-[76px] lg:px-12 lg:py-4">
+      <header className="w-full bg-white">
+        <div className="flex h-16 w-full items-center justify-between px-4 py-3 lg:h-[76px] lg:px-12 lg:py-4">
           <Link
             href="/"
             aria-label="GreenWaste — beranda"
@@ -124,7 +124,7 @@ export function PublicShell({ children, menu = false, footer = 'compact' }: Publ
       <main className="flex-1">{children}</main>
 
       {footer === 'landing' && (
-        <footer className="hidden w-full border-t border-gw-border bg-gw-bg lg:block">
+        <footer className="hidden w-full bg-gw-bg lg:block">
           <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-12 pb-[76px] pt-10">
             <div className="flex w-full items-start justify-between gap-10">
               <div className="flex w-full max-w-[420px] flex-col gap-3">
@@ -207,7 +207,7 @@ export function PublicShell({ children, menu = false, footer = 'compact' }: Publ
       )}
 
       {footer !== 'none' && (
-        <footer className="w-full bg-gw-bg px-5 pb-[76px] pt-4 lg:hidden">
+        <footer className="w-full bg-gw-bg px-5 pb-20 pt-5 lg:hidden">
           <div className="flex flex-col gap-2">
             <span className="text-[16px] font-bold text-gw-ink">GreenWaste</span>
             <p className="text-[12px] text-gw-soft">© 2026 GreenWaste · Tahap development · data simulasi</p>
