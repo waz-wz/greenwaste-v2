@@ -115,9 +115,9 @@ export function LandingPage() {
       <section className="w-full bg-gw-bg">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 pb-8 pt-7 lg:flex-row lg:items-center lg:justify-between lg:gap-14 lg:px-12 lg:py-[72px]">
           <div className="flex w-full max-w-[350px] flex-col items-start gap-4 lg:max-w-[640px] lg:gap-6">
-            <span className="inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 lg:px-4">
-              <span className="h-[6px] w-[6px] rounded-full bg-gw-primary lg:h-[7px] lg:w-[7px]" aria-hidden="true" />
-              <span className="text-[12px] font-semibold text-gw-primary">
+            <span className="inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 dark:border-[#065F46] dark:bg-gw-techIcon lg:px-4">
+              <span className="h-[6px] w-[6px] rounded-full bg-gw-primary dark:bg-[#34D399] lg:h-[7px] lg:w-[7px]" aria-hidden="true" />
+              <span className="text-[12px] font-semibold text-gw-primary dark:text-[#34D399]">
                 <span className="lg:hidden">Pemilahan otomatis · TPA</span>
                 <span className="hidden lg:inline">Pemilahan otomatis · Implementasi TPA</span>
               </span>
@@ -145,7 +145,7 @@ export function LandingPage() {
               </Link>
               <a
                 href="#cara-kerja"
-                className="flex h-[46px] w-full items-center justify-center rounded-xl border border-[#D8E1DC] bg-white px-6 text-[16px] font-semibold text-[#1E293B] transition-colors hover:bg-gw-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary lg:h-auto lg:w-auto lg:py-4"
+                className="flex h-[46px] w-full items-center justify-center rounded-xl border border-gw-border bg-gw-card px-6 text-[16px] font-semibold text-gw-ink transition-colors hover:bg-gw-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary lg:h-auto lg:w-auto lg:py-4"
               >
                 <span className="lg:hidden">Cara Kerja</span>
                 <span className="hidden lg:inline">Pelajari Cara Kerja</span>
@@ -199,12 +199,12 @@ export function LandingPage() {
       <section
         id="cara-kerja"
         aria-labelledby="cara-kerja-title"
-        className="w-full bg-white"
+        className="w-full bg-gw-card"
       >
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 py-6 lg:gap-8 lg:px-12 lg:py-16">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
             <div className="flex w-full flex-col gap-3 lg:max-w-[720px]">
-              <p className="text-[12px] font-semibold tracking-[1.5px] text-gw-primary">CARA KERJA</p>
+              <p className="text-[12px] font-semibold tracking-[1.5px] text-gw-primary dark:text-[#34D399]">CARA KERJA</p>
               <h2
                 id="cara-kerja-title"
                 className="w-full text-[20px] font-semibold leading-[1.2] text-gw-ink lg:max-w-[620px] lg:text-[28px] lg:tracking-[-0.7px]"
@@ -222,12 +222,12 @@ export function LandingPage() {
             {DESKTOP_STEPS.map((item) => (
               <li
                 key={item.step}
-                className="hidden flex-col gap-3 rounded-2xl border border-gw-border bg-[#F8FAF9] p-5 lg:flex"
+                className="hidden flex-col gap-3 rounded-2xl border border-gw-border bg-gw-track p-5 lg:flex"
               >
                 <div className="flex w-full items-center justify-between">
                   <span className="text-[12px] font-bold tracking-[1.2px] text-gw-muted">{item.step}</span>
-                  <span className="flex h-[26px] w-[26px] items-center justify-center rounded-lg bg-[#ECFDF5]">
-                    <span className="h-2 w-2 rounded-full bg-gw-primary" aria-hidden="true" />
+                  <span className="flex h-[26px] w-[26px] items-center justify-center rounded-lg bg-[#ECFDF5] dark:bg-gw-techIcon">
+                    <span className="h-2 w-2 rounded-full bg-gw-primary dark:bg-[#34D399]" aria-hidden="true" />
                   </span>
                 </div>
                 <h3 className="text-[16px] font-semibold text-gw-ink">{item.title}</h3>
@@ -237,7 +237,7 @@ export function LandingPage() {
 
             {MOBILE_STEPS.map((item) => (
               <li key={item.step} className="flex w-full items-start gap-3 lg:hidden">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[12px] font-bold leading-none text-gw-primary">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#ECFDF5] text-[12px] font-bold leading-none text-gw-primary dark:bg-gw-techIcon dark:text-[#34D399]">
                   {item.step}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -250,20 +250,21 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Teknologi — desktop only */}
-      <section aria-labelledby="teknologi-title" className="hidden w-full bg-gw-deep lg:block">
+      {/* Teknologi — desktop only. `dark` lokal mengunci token `gw-*` ke nilai gelap
+          agar seksi ini tetap permukaan gelap di kedua tema. */}
+      <section aria-labelledby="teknologi-title" className="dark hidden w-full bg-gw-bg lg:block">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-12 py-16">
           <div className="flex w-full items-end justify-between gap-10">
             <div className="flex w-full max-w-[700px] flex-col gap-3">
               <p className="text-[12px] font-semibold tracking-[1.5px] text-[#34D399]">TEKNOLOGI</p>
               <h2
                 id="teknologi-title"
-                className="w-full max-w-[620px] text-[28px] font-semibold leading-[1.2] tracking-[-0.7px] text-[#F8FAFC]"
+                className="w-full max-w-[620px] text-[28px] font-semibold leading-[1.2] tracking-[-0.7px] text-gw-ink"
               >
                 Enam komponen yang membuat pemilahan berjalan
               </h2>
             </div>
-            <p className="w-full max-w-[380px] text-[16px] leading-[1.6] text-[#94A3B8]">
+            <p className="w-full max-w-[380px] text-[16px] leading-[1.6] text-gw-muted">
               Kami hanya menampilkan teknologi yang sudah menjadi bagian dari rancangan sistem, bukan klaim
               yang belum terbukti.
             </p>
@@ -273,7 +274,7 @@ export function LandingPage() {
             {TECHNOLOGIES.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col gap-2 rounded-xl border border-gw-techBorder bg-gw-techCard p-5"
+                className="flex flex-col gap-2 rounded-xl border border-gw-line bg-gw-track p-5"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gw-techIcon">
                   <span
@@ -282,7 +283,7 @@ export function LandingPage() {
                   />
                 </span>
                 <h3 className="text-[16px] font-semibold text-[#F1F5F9]">{item.title}</h3>
-                <p className="text-[12px] leading-[1.55] text-[#94A3B8]">{item.description}</p>
+                <p className="text-[12px] leading-[1.55] text-gw-muted">{item.description}</p>
               </div>
             ))}
           </div>
@@ -299,7 +300,7 @@ export function LandingPage() {
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-5 py-6 lg:gap-7 lg:px-12 lg:py-16">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
             <div className="flex w-full flex-col gap-3 lg:max-w-[720px]">
-              <p className="text-[12px] font-semibold tracking-[1.5px] text-gw-primary">
+              <p className="text-[12px] font-semibold tracking-[1.5px] text-gw-primary dark:text-[#34D399]">
                 <span className="lg:hidden">KATEGORI</span>
                 <span className="hidden lg:inline">KATEGORI SAMPAH</span>
               </p>
@@ -321,7 +322,7 @@ export function LandingPage() {
             {Object.values(WASTE_CATEGORIES).map((category) => (
               <li
                 key={category.id}
-                className="flex min-w-0 items-center gap-2 rounded-lg border border-gw-border bg-white p-3 lg:flex-col lg:items-start lg:gap-2 lg:rounded-xl lg:bg-[#F8FAF9] lg:p-4"
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-gw-border bg-gw-card p-3 lg:flex-col lg:items-start lg:gap-2 lg:rounded-xl lg:bg-gw-track lg:p-4"
               >
                 <div className="flex min-w-0 items-center gap-2 lg:gap-3">
                   <span
@@ -336,7 +337,7 @@ export function LandingPage() {
                   >
                     <span className="h-3.5 w-3.5 rounded-lg" style={{ backgroundColor: category.color }} />
                   </span>
-                  <span className="truncate text-[12px] font-semibold text-[#1E293B] lg:text-[16px] lg:text-gw-ink">
+                  <span className="truncate text-[12px] font-semibold text-gw-ink lg:text-[16px]">
                     {category.name}
                   </span>
                 </div>
