@@ -10,19 +10,21 @@ module.exports = {
     extend: {
       colors: {
         gw: {
-          bg: "#F5F7F6",
-          card: "#FFFFFF",
-          border: "#E4E9E6",
-          ink: "#0B1220",
-          body: "#475569",
-          muted: "#64748B",
-          soft: "#63738A",
+          // Token semantik: nilai light/dark ada di globals.css (`:root` / `.dark`).
+          // Format channel RGB agar modifier opacity Tailwind tetap bekerja.
+          bg: 'rgb(var(--gw-bg) / <alpha-value>)',
+          card: 'rgb(var(--gw-card) / <alpha-value>)',
+          border: 'rgb(var(--gw-border) / <alpha-value>)',
+          ink: 'rgb(var(--gw-ink) / <alpha-value>)',
+          body: 'rgb(var(--gw-body) / <alpha-value>)',
+          muted: 'rgb(var(--gw-muted) / <alpha-value>)',
+          soft: 'rgb(var(--gw-soft) / <alpha-value>)',
           primary: "#047857",
           primaryHover: "#065F46",
           accent: "#059669",
-          track: "#F1F5F3",
-          line: "#EEF2F0",
-          subtle: "#334155",
+          track: 'rgb(var(--gw-track) / <alpha-value>)',
+          line: 'rgb(var(--gw-line) / <alpha-value>)',
+          subtle: 'rgb(var(--gw-subtle) / <alpha-value>)',
           deep: "#0B1120",
           techCard: "#0F172A",
           techBorder: "#1E293B",
