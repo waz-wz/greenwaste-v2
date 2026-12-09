@@ -42,12 +42,12 @@ export function PublicShell({ children, menu = false }: PublicShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-gw-bg font-sans text-gw-ink">
       <header className="sticky top-0 z-40 border-b border-gw-border bg-white">
-        <div className="mx-auto flex min-h-[64px] w-full max-w-[1120px] items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex min-h-[56px] w-full max-w-[1120px] items-center justify-between gap-3 px-4">
           <Link
             href="/"
             className="flex items-center gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
           >
-            <Image src="/logo.svg" alt="" width={30} height={30} className="h-[30px] w-[30px]" priority />
+            <Image src="/logo.svg" alt="" width={28} height={28} className="h-7 w-7" priority />
             <span className="text-[16px] font-bold text-gw-ink">GreenWaste</span>
           </Link>
 
