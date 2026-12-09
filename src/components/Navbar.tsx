@@ -13,17 +13,13 @@ import {
 } from 'lucide-react';
 import { SystemMode } from '@/types';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/hooks/useTheme';
 
-interface NavbarBaseProps {
-  isDark: boolean;
-  onToggleTheme: () => void;
-}
-
-interface PublicNavbarProps extends NavbarBaseProps {
+interface PublicNavbarProps {
   variant: 'public';
 }
 
-interface AdminNavbarProps extends NavbarBaseProps {
+interface AdminNavbarProps {
   variant: 'admin';
   mode: SystemMode;
   onToggleMode: () => void;
@@ -36,7 +32,9 @@ interface AdminNavbarProps extends NavbarBaseProps {
 type NavbarProps = PublicNavbarProps | AdminNavbarProps;
 
 export function Navbar(props: NavbarProps) {
-  const { isDark, onToggleTheme, variant } = props;
+  const { variant } = props;
+  // Sumber tunggal state tema: context dari `ThemeProvider` di root layout.
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 transition-colors">
@@ -106,7 +104,8 @@ export function Navbar(props: NavbarProps) {
           {/* Theme Toggle (Always available) */}
           <button
             type="button"
-            onClick={onToggleTheme}
+            onClick={toggleTheme}
+            aria-pressed={isDark}
             title={isDark ? 'Ganti ke Tampilan Terang' : 'Ganti ke Tampilan Gelap'}
             aria-label={isDark ? 'Ganti ke Tampilan Terang' : 'Ganti ke Tampilan Gelap'}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium transition-colors"

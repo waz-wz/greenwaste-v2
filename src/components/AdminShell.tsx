@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react';
 import { useWaste } from '@/context/WasteContext';
-import { useTheme } from '@/hooks/useTheme';
 import { systemService } from '@/services/systemService';
 import { errorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -33,7 +32,6 @@ export function AdminShell({ children, fullBleed = false }: AdminShellProps) {
     resetEmergencyStop,
     error: machineError,
   } = useWaste();
-  const { isDark, toggleTheme } = useTheme();
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -186,8 +184,6 @@ export function AdminShell({ children, fullBleed = false }: AdminShellProps) {
         isEmergencyStopped={isEmergencyStopped}
         onEmergencyStop={() => setIsEmergencyModalOpen(true)}
         onResetEmergency={resetEmergencyStop}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
         onExitAdmin={handleExitAdmin}
       />
 

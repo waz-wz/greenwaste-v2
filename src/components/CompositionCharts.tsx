@@ -14,13 +14,15 @@ import {
 import { BarChart3 } from 'lucide-react';
 import { BinStatus } from '@/types';
 import { WASTE_CATEGORIES } from '@/constants/wasteConfig';
+import { useTheme } from '@/hooks/useTheme';
 
 interface CompositionChartsProps {
   bins: BinStatus[];
-  isDark?: boolean;
 }
 
-export function CompositionCharts({ bins, isDark = false }: CompositionChartsProps) {
+export function CompositionCharts({ bins }: CompositionChartsProps) {
+  // Warna chart mengikuti satu sumber state tema (context), bukan prop turunan.
+  const { isDark } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart3, Gauge, Layers, Percent, RefreshCw } from 'lucide-react';
 import { useWaste } from '@/context/WasteContext';
-import { useTheme } from '@/hooks/useTheme';
 import { AdminShell } from '@/components/AdminShell';
 import { CompositionCharts } from '@/components/CompositionCharts';
 import { WasteCategory } from '@/types';
@@ -22,7 +21,6 @@ const PERIOD_OPTIONS: { value: StatsPeriod; label: string }[] = [
 
 export function AdminStatistics() {
   const { bins } = useWaste();
-  const { isDark } = useTheme();
   const [period, setPeriod] = useState<StatsPeriod>('today');
   const [stats, setStats] = useState<StatsSummaryDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -142,7 +140,7 @@ export function AdminStatistics() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-        <CompositionCharts bins={bins} isDark={isDark} />
+        <CompositionCharts bins={bins} />
 
         <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
           <div>
