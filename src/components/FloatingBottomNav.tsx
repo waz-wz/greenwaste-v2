@@ -98,7 +98,7 @@ export function FloatingBottomNav({ variant = 'public' }: FloatingBottomNavProps
       aria-label="Navigasi Utama Publik"
       className="fixed bottom-5 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-[22rem] -translate-x-1/2 sm:max-w-[16rem] lg:bottom-6 lg:w-auto lg:max-w-none"
     >
-      <div className="flex items-center gap-1 rounded-full border border-gw-border bg-white p-1 shadow-[0_8px_24px_rgba(11,18,32,0.12)]">
+      <div className="flex items-center gap-1 rounded-full border border-gw-border bg-gw-card p-1 shadow-[0_8px_24px_rgba(11,18,32,0.12)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.55)]">
         {PUBLIC_NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;
 

@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/hooks/useTheme';
 import { FeedbackPanel } from '@/components/FeedbackPanel';
 import { FloatingBottomNav } from '@/components/FloatingBottomNav';
 
@@ -43,9 +45,9 @@ function BrandMark({ className }: { className?: string }) {
 
 function DevelopmentBadge() {
   return (
-    <span className="inline-flex items-center gap-2 rounded-[24px] border border-gw-border bg-[#F8FAF9] px-3 py-2">
+    <span className="inline-flex items-center gap-2 rounded-[24px] border border-gw-border bg-gw-track px-3 py-2">
       <span className="h-[6px] w-[6px] rounded-full bg-[#F59E0B]" aria-hidden="true" />
-      <span className="text-[12px] font-semibold text-[#5B6B62]">Development</span>
+      <span className="text-[12px] font-semibold text-gw-muted">Development</span>
     </span>
   );
 }
@@ -57,6 +59,7 @@ export function PublicShell({
   footerNote = '© 2026 GreenWaste · Tahap development · data simulasi',
 }: PublicShellProps) {
   const pathname = usePathname();
+  const { isDark, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const closeFeedback = useCallback(() => setFeedbackOpen(false), []);
@@ -67,7 +70,7 @@ export function PublicShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-gw-bg font-sans text-gw-ink">
-      <header className="w-full bg-white">
+      <header className="w-full bg-gw-card">
         <div
           className={cn(
             'flex w-full items-center justify-between px-4 py-2 lg:h-[76px] lg:px-12 lg:py-4',
@@ -93,6 +96,21 @@ export function PublicShell({
               <DevelopmentBadge />
             </div>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed={isDark}
+              aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+              title={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gw-border bg-gw-track text-gw-body transition-colors hover:bg-gw-line hover:text-gw-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
+            >
+              {isDark ? (
+                <Sun className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+
             {menu && (
               <button
                 type="button"
@@ -111,7 +129,7 @@ export function PublicShell({
         </div>
 
         {menu && menuOpen && (
-          <div id="menu-publik" className="border-t border-gw-border bg-white px-4 py-3 lg:hidden">
+          <div id="menu-publik" className="border-t border-gw-border bg-gw-card px-4 py-3 lg:hidden">
             <nav aria-label="Navigasi publik mobile" className="flex flex-col gap-1">
               {PUBLIC_LINKS.map((item) => (
                 <Link
@@ -148,9 +166,9 @@ export function PublicShell({
                   Sistem otomasi pemilahan sampah berbasis Computer Vision, IoT, dan robotika untuk mendukung
                   efisiensi pengelolaan sampah di TPA.
                 </p>
-                <span className="inline-flex w-fit items-center gap-2 rounded-[24px] border border-gw-border bg-white px-3 py-2">
+                <span className="inline-flex w-fit items-center gap-2 rounded-[24px] border border-gw-border bg-gw-card px-3 py-2">
                   <span className="h-[6px] w-[6px] rounded-full bg-[#F59E0B]" aria-hidden="true" />
-                  <span className="text-[12px] font-semibold text-[#5B6B62]">Tahap development</span>
+                  <span className="text-[12px] font-semibold text-gw-muted">Tahap development</span>
                 </span>
               </div>
 
@@ -196,7 +214,7 @@ export function PublicShell({
                 </Link>
               </div>
 
-              <div className="flex w-full max-w-[280px] flex-col gap-3 rounded-xl border border-gw-border bg-white p-4">
+              <div className="flex w-full max-w-[280px] flex-col gap-3 rounded-xl border border-gw-border bg-gw-card p-4">
                 <p className="text-[16px] font-semibold text-gw-ink">Akses operator</p>
                 <p className="w-full max-w-[244px] text-[12px] leading-[1.55] text-gw-muted">
                   Kontrol perangkat dan pengelolaan feedback hanya untuk operator terautentikasi.
@@ -245,7 +263,7 @@ export function PublicShell({
         type="button"
         onClick={() => setFeedbackOpen(true)}
         aria-label="Kirim feedback"
-        className="fixed bottom-[76px] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-[28px] bg-gw-accent shadow-[0_8px_24px_rgba(11,18,32,0.15)] transition-colors hover:bg-gw-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary lg:bottom-6 lg:right-12"
+        className="fixed bottom-[76px] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-[28px] bg-gw-accent shadow-[0_8px_24px_rgba(11,18,32,0.15)] transition-colors hover:bg-gw-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary dark:shadow-[0_10px_28px_rgba(0,0,0,0.55)] dark:ring-1 dark:ring-gw-border lg:bottom-6 lg:right-12"
       >
         <Image src="/assets/figcraft/feedback-launcher.png" alt="" width={24} height={24} className="h-6 w-6" />
       </button>

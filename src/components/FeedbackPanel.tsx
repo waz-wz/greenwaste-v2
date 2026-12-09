@@ -109,7 +109,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        className="relative max-h-[calc(100vh-190px)] w-full max-w-[360px] overflow-y-auto rounded-[24px] border border-gw-border bg-white shadow-[0_16px_40px_rgba(11,18,32,0.12)] sm:max-h-[85vh]"
+        className="relative max-h-[calc(100vh-190px)] w-full max-w-[360px] overflow-y-auto rounded-[24px] border border-gw-border bg-gw-card shadow-[0_16px_40px_rgba(11,18,32,0.12)] dark:shadow-[0_18px_44px_rgba(0,0,0,0.6)] sm:max-h-[85vh]"
       >
         <div className="flex items-center justify-between gap-3 bg-gw-primary px-5 py-4">
           <div className="flex flex-col gap-1">
@@ -129,7 +129,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 bg-white p-5" noValidate>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3 bg-gw-card p-5" noValidate>
           <p className="text-[12px] leading-[1.6] text-gw-muted">
             Bantu kami mengembangkan GreenWaste. Masukan dipakai untuk evaluasi pengembangan.
           </p>
@@ -148,7 +148,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
                 disabled={anonymous}
                 placeholder="Nama Anda"
                 autoComplete="name"
-                className="min-h-[40px] w-full rounded-lg border border-gw-border bg-white px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
+                className="min-h-[40px] w-full rounded-lg border border-gw-border bg-gw-card px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
               />
             </div>
             <div className="flex w-full max-w-[141px] flex-col gap-2">
@@ -163,7 +163,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
                 disabled={anonymous}
                 placeholder="nama@email.com"
                 autoComplete="email"
-                className="min-h-[40px] w-full rounded-lg border border-gw-border bg-white px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
+                className="min-h-[40px] w-full rounded-lg border border-gw-border bg-gw-card px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
               />
             </div>
           </div>
@@ -177,7 +177,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               required
-              className="min-h-[40px] w-full rounded-lg border border-gw-border bg-white px-3 text-[12px] text-gw-ink focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25"
+              className="min-h-[40px] w-full rounded-lg border border-gw-border bg-gw-card px-3 text-[12px] text-gw-ink focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25"
             >
               <option value="">Pilih kategori</option>
               {FEEDBACK_CATEGORIES.map((item) => (
@@ -204,7 +204,9 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
                     aria-hidden="true"
                     className={cn(
                       'h-[18px] w-[18px]',
-                      value <= rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'fill-[#E2E8F0] text-[#E2E8F0]'
+                      value <= rating
+                        ? 'fill-[#F59E0B] text-[#F59E0B]'
+                        : 'fill-[#E2E8F0] text-[#E2E8F0] dark:fill-[#334155] dark:text-[#334155]'
                     )}
                   />
                 </button>
@@ -223,7 +225,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
               required
               rows={3}
               placeholder="Tulis masukan Anda"
-              className="min-h-[76px] w-full resize-y rounded-lg border border-gw-border bg-white p-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25"
+              className="min-h-[76px] w-full resize-y rounded-lg border border-gw-border bg-gw-card p-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25"
             />
           </div>
 
@@ -236,7 +238,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
             />
             <span
               aria-hidden="true"
-              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-lg border border-gw-border bg-white transition-colors peer-checked:border-gw-accent peer-checked:bg-gw-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gw-primary"
+              className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-lg border border-gw-border bg-gw-card transition-colors peer-checked:border-gw-accent peer-checked:bg-gw-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gw-primary"
             >
               {anonymous && (
                 <Image src="/assets/figcraft/icon-check.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
@@ -246,7 +248,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
           </label>
 
           {formError && (
-            <p role="alert" className="text-[12px] font-medium text-[#B91C1C]">
+            <p role="alert" className="text-[12px] font-medium text-[#B91C1C] dark:text-rose-300">
               {formError}
             </p>
           )}
