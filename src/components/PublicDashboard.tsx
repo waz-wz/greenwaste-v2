@@ -44,9 +44,9 @@ const DEMO = {
 };
 
 const TONE_DOT: Record<string, string> = {
-  ok: 'bg-[#059669]',
-  warn: 'bg-[#D97706]',
-  bad: 'bg-[#B91C1C]',
+  ok: 'bg-[#047857]',
+  warn: 'bg-[#F59E0B]',
+  bad: 'bg-[#DC2626]',
 };
 
 function formatNumber(value: number): string {
@@ -88,11 +88,7 @@ export function PublicDashboard() {
 
   const capacityBins: BinStatus[] = isLive ? bins : [];
 
-  const capacityList = useMemo(
-    () =>
-      [...distribution].sort((a, b) => b.capacity - a.capacity),
-    [distribution]
-  );
+  const capacityList = useMemo(() => [...distribution].sort((a, b) => b.capacity - a.capacity), [distribution]);
 
   const detected = isLive ? totalItems : DEMO.detected;
   const sorted = isLive ? telemetry.totalSortedToday : DEMO.sorted;
@@ -141,73 +137,103 @@ export function PublicDashboard() {
       label: 'Arm Robot',
       value: isLive ? actuator.state : 'Picking',
       detail: isLive ? `Siklus ${formatNumber(actuator.cycleCount)}` : 'Siklus 1,8 s',
-      tone: isLive && actuator.state !== 'Standby' ? 'ok' : 'warn',
+      tone: 'warn',
     },
     {
       label: 'IoT Controller',
-      value: isLive ? 'Connected' : 'Connected',
-      detail: 'Heartbeat 3 s · terhubung',
+      value: 'Connected',
+      detail: 'Heartbeat 3 s',
       tone: 'ok',
     },
   ];
 
-  return (
-    <PublicShell>
-      <section aria-labelledby="dashboard-title" className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-5 lg:px-6 lg:pt-10">
-        <div className="flex flex-col gap-2">
-          <p className="text-[12px] font-semibold tracking-[1.6px] text-gw-primary">DASHBOARD PUBLIK</p>
-          <h1
-            id="dashboard-title"
-            className="w-full max-w-[350px] text-[28px] font-semibold leading-[1.18] tracking-[-0.6px] text-gw-ink lg:max-w-none lg:text-[40px]"
-          >
-            Monitoring Pemilahan Sampah
-          </h1>
-          <p className="w-full max-w-[350px] text-[12px] leading-[1.55] text-gw-soft lg:max-w-[560px] lg:text-[14px]">
-            Ringkasan operasional fasilitas pemilahan di TPA. Data diperbarui otomatis.
-          </p>
+  const kpiCards = [
+    { label: 'OBJEK TERDETEKSI', value: formatNumber(detected), unit: 'objek', note: 'Kamera · hari ini', tone: 'text-gw-ink', noteWidth: 'max-w-[92px]' },
+    { label: 'BERHASIL DIPILAH', value: formatNumber(sorted), unit: 'objek', note: 'Konfirmasi arm robot', tone: 'text-gw-primary', noteWidth: 'max-w-[110px]' },
+    { label: 'GAGAL DIPILAH', value: formatNumber(failed), unit: 'objek', note: 'Termasuk objek jatuh', tone: 'text-[#B91C1C]', noteWidth: 'max-w-[140px]' },
+    {
+      label: 'SORTING SUCCESS RATE',
+      value: formatDecimal(successRate),
+      unit: '%',
+      note: `${formatNumber(sorted)} dari ${formatNumber(detected)} percobaan`,
+      tone: 'text-gw-ink',
+      noteWidth: 'max-w-[151px]',
+    },
+  ];
 
-          <div className="flex flex-row flex-wrap items-center gap-2">
+  return (
+    <PublicShell footer="compact">
+      <section className="mx-auto flex w-full max-w-[1440px] flex-col gap-0 px-0 pb-0 pt-0 lg:gap-5 lg:px-12 lg:pb-[76px] lg:pt-7">
+        <div className="flex w-full flex-col gap-2 px-5 pb-4 pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-0 lg:px-0 lg:pb-0 lg:pt-0">
+          <div className="flex w-full flex-col gap-2 lg:max-w-[640px] lg:gap-1">
+            <p className="text-[12px] font-semibold leading-4 tracking-[1.6px] text-gw-primary">DASHBOARD PUBLIK</p>
+            <h1
+              id="dashboard-title"
+              className="w-full max-w-[350px] text-[28px] font-semibold leading-[1.18] tracking-[-0.6px] text-gw-ink lg:max-w-none lg:leading-[38px] lg:tracking-[-0.5px]"
+            >
+              Monitoring Pemilahan Sampah
+            </h1>
+            <p className="w-full max-w-[350px] text-[12px] leading-[19px] text-gw-soft lg:max-w-[620px] lg:text-[16px] lg:leading-[22px]">
+              <span className="lg:hidden">Ringkasan operasional fasilitas pemilahan di TPA. Data diperbarui otomatis.</span>
+              <span className="hidden lg:inline">
+                Ringkasan operasional fasilitas pemilahan di TPA data diperbarui otomatis.
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3">
             <span
               className={
                 isLive
-                  ? 'inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1'
-                  : 'inline-flex items-center gap-2 rounded-[24px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1'
+                  ? 'inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 lg:py-2'
+                  : 'inline-flex items-center gap-2 rounded-[24px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 lg:py-2'
               }
             >
               <span
                 className={isLive ? 'h-[6px] w-[6px] rounded-full bg-[#059669]' : 'h-[6px] w-[6px] rounded-full bg-[#D97706]'}
                 aria-hidden="true"
               />
-              <span className={isLive ? 'text-[12px] font-semibold text-gw-primary' : 'text-[12px] font-semibold text-[#92400E]'}>
+              <span
+                className={
+                  isLive
+                    ? 'text-[12px] font-semibold leading-4 text-gw-primary'
+                    : 'text-[12px] font-semibold leading-4 text-[#92400E]'
+                }
+              >
                 {isLive ? 'Data langsung' : 'Demo Data'}
               </span>
             </span>
+
             <span
               className={
                 isEmergencyStopped || telemetry.isEmergencyStopped
-                  ? 'inline-flex items-center gap-2 rounded-[24px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1'
-                  : 'inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1'
+                  ? 'order-2 inline-flex items-center gap-2 rounded-[24px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 lg:order-none lg:px-4 lg:py-2'
+                  : 'order-2 inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 lg:order-none lg:px-4 lg:py-2'
               }
             >
               <span
                 className={
                   isEmergencyStopped || telemetry.isEmergencyStopped
-                    ? 'h-[6px] w-[6px] rounded-full bg-[#B91C1C]'
-                    : 'h-[6px] w-[6px] rounded-full bg-[#059669]'
+                    ? 'h-[6px] w-[6px] rounded-full bg-[#B91C1C] lg:h-[7px] lg:w-[7px]'
+                    : 'h-[6px] w-[6px] rounded-full bg-[#047857] lg:h-[7px] lg:w-[7px]'
                 }
                 aria-hidden="true"
               />
               <span
                 className={
                   isEmergencyStopped || telemetry.isEmergencyStopped
-                    ? 'text-[12px] font-bold tracking-[0.4px] text-[#B91C1C]'
-                    : 'text-[12px] font-bold tracking-[0.4px] text-gw-primary'
+                    ? 'text-[12px] font-bold leading-4 tracking-[0.8px] text-[#991B1B]'
+                    : 'text-[12px] font-bold leading-4 tracking-[0.8px] text-gw-primary'
                 }
               >
                 {isEmergencyStopped || telemetry.isEmergencyStopped ? 'BERHENTI' : 'OPERASIONAL'}
               </span>
             </span>
-            <span className="text-[12px] text-gw-soft">{clock}</span>
+
+            <span className="order-3 text-[12px] leading-4 text-gw-soft lg:order-none">
+              <span className="lg:hidden">{clock}</span>
+              <span className="hidden lg:inline">Diperbarui {clock}</span>
+            </span>
           </div>
         </div>
 
@@ -218,222 +244,263 @@ export function PublicDashboard() {
         )}
 
         {/* Status perangkat */}
-        <div className="mt-5 flex flex-col gap-3">
-          <h2 className="text-[16px] font-bold text-gw-ink">Status perangkat</h2>
-          <div className="grid w-full grid-cols-2 gap-[10px] lg:grid-cols-5">
+        <div className="flex w-full flex-col gap-3 px-5 pb-5 pt-1 lg:gap-5 lg:px-0 lg:pb-0 lg:pt-0">
+          <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink lg:hidden">Status perangkat</h2>
+          <div className="grid w-full grid-cols-2 gap-[10px] lg:grid-cols-5 lg:gap-3">
             {devices.map((device, index) => (
               <div
                 key={device.label}
                 className={
                   index === devices.length - 1
-                    ? 'col-span-2 flex flex-col gap-1 rounded-xl border border-gw-border bg-white p-3 lg:col-span-1'
-                    : 'flex flex-col gap-1 rounded-xl border border-gw-border bg-white p-3'
+                    ? 'col-span-2 flex flex-col gap-1 rounded-xl border border-gw-border bg-white p-3 lg:col-span-1 lg:gap-2 lg:p-4'
+                    : 'flex flex-col gap-1 rounded-xl border border-gw-border bg-white p-3 lg:gap-2 lg:p-4'
                 }
               >
                 <div className="flex flex-row items-center gap-2">
-                  <span className={`h-[6px] w-[6px] rounded-full ${TONE_DOT[device.tone]}`} aria-hidden="true" />
-                  <span className="text-[12px] font-medium text-gw-muted">{device.label}</span>
+                  <span
+                    className={`h-[6px] w-[6px] rounded-full lg:h-[7px] lg:w-[7px] ${TONE_DOT[device.tone]}`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-[12px] font-medium leading-4 text-gw-muted lg:font-semibold lg:text-gw-ink">
+                    {device.label}
+                  </span>
                 </div>
-                <p className="text-[16px] font-bold text-gw-ink">{device.value}</p>
-                <p className="text-[12px] text-gw-muted">{device.detail}</p>
+                <p className="text-[16px] font-bold leading-[22px] text-gw-ink">{device.value}</p>
+                <p className="text-[12px] leading-4 text-gw-muted">
+                  {device.label === 'IoT Controller' ? (
+                    <>
+                      <span className="lg:hidden">Heartbeat 3 s · terhubung</span>
+                      <span className="hidden lg:inline">Heartbeat 3 s</span>
+                    </>
+                  ) : (
+                    device.detail
+                  )}
+                </p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Hasil hari ini */}
-        <div className="mt-5 flex flex-col gap-3">
-          <h2 className="text-[16px] font-bold text-gw-ink">Hasil hari ini</h2>
-          <div className="grid w-full grid-cols-2 gap-[10px] lg:grid-cols-4">
-            <div className="flex flex-col gap-1 rounded-xl border border-gw-border bg-white px-4 py-3">
-              <p className="text-[12px] font-semibold tracking-[0.8px] text-gw-muted">OBJEK TERDETEKSI</p>
-              <div className="flex flex-row items-end gap-1">
-                <p className="text-[28px] font-semibold tracking-[-0.6px] text-gw-ink">{formatNumber(detected)}</p>
-                <p className="text-[12px] font-medium text-gw-muted">objek</p>
+        <div className="flex w-full flex-col gap-3 px-5 pb-5 lg:gap-5 lg:px-0 lg:pb-0">
+          <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink lg:hidden">Hasil hari ini</h2>
+          <div className="grid w-full grid-cols-2 gap-[10px] lg:grid-cols-4 lg:gap-3">
+            {kpiCards.map((card) => (
+              <div
+                key={card.label}
+                className="flex flex-col gap-1 rounded-xl border border-gw-border bg-white px-4 py-3 lg:gap-2 lg:rounded-2xl lg:p-5"
+              >
+                <p className="whitespace-nowrap text-[12px] font-semibold leading-4 tracking-[0.2px] text-gw-muted lg:tracking-[1.1px]">
+                  {card.label}
+                </p>
+                <div className="flex flex-row items-end gap-1 lg:gap-2">
+                  <p className={`text-[28px] font-semibold leading-[38px] tracking-[-0.6px] lg:tracking-[-0.9px] ${card.tone}`}>
+                    {card.value}
+                  </p>
+                  <p className="pb-[6px] text-[12px] font-medium leading-4 text-gw-muted lg:pb-1">{card.unit}</p>
+                </div>
+                <p className={`text-[12px] leading-[1.4] text-gw-muted lg:max-w-none lg:whitespace-nowrap lg:leading-4 ${card.noteWidth}`}>{card.note}</p>
               </div>
-              <p className="text-[12px] leading-[1.4] text-gw-muted">Kamera · hari ini</p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border border-gw-border bg-white px-4 py-3">
-              <p className="text-[12px] font-semibold tracking-[0.8px] text-gw-muted">BERHASIL DIPILAH</p>
-              <div className="flex flex-row items-end gap-1">
-                <p className="text-[28px] font-semibold tracking-[-0.6px] text-gw-primary">{formatNumber(sorted)}</p>
-                <p className="text-[12px] font-medium text-gw-muted">objek</p>
-              </div>
-              <p className="text-[12px] leading-[1.4] text-gw-muted">Konfirmasi arm robot</p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border border-gw-border bg-white px-4 py-3">
-              <p className="text-[12px] font-semibold tracking-[0.8px] text-gw-muted">GAGAL DIPILAH</p>
-              <div className="flex flex-row items-end gap-1">
-                <p className="text-[28px] font-semibold tracking-[-0.6px] text-[#B91C1C]">{formatNumber(failed)}</p>
-                <p className="text-[12px] font-medium text-gw-muted">objek</p>
-              </div>
-              <p className="text-[12px] leading-[1.4] text-gw-muted">Termasuk objek jatuh</p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-xl border border-gw-border bg-white px-4 py-3">
-              <p className="text-[12px] font-semibold tracking-[0.8px] text-gw-muted">SORTING SUCCESS RATE</p>
-              <div className="flex flex-row items-end gap-1">
-                <p className="text-[28px] font-semibold tracking-[-0.6px] text-gw-ink">{formatDecimal(successRate)}</p>
-                <p className="text-[12px] font-medium text-gw-muted">%</p>
-              </div>
-              <p className="text-[12px] leading-[1.4] text-gw-muted">
-                {formatNumber(sorted)} dari {formatNumber(detected)} percobaan
-              </p>
-            </div>
+            ))}
           </div>
         </div>
 
-        {/* Distribusi kategori */}
-        <div className="mt-5 rounded-2xl border border-gw-border bg-white p-4">
-          <div className="flex flex-row items-center justify-between">
-            <h2 className="text-[16px] font-bold text-gw-ink">Distribusi kategori</h2>
-            <p className="text-[12px] text-gw-muted">Hari ini</p>
-          </div>
-          <p className="mt-1 text-[12px] text-gw-muted">Persentase objek terdeteksi hari ini</p>
+        <div className="flex w-full flex-col gap-5 px-5 pb-5 lg:flex-row lg:items-start lg:px-0 lg:pb-0">
+          <div className="flex w-full flex-col gap-5 lg:w-[812px] lg:shrink-0">
+            {/* Distribusi kategori */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:p-5">
+              <div className="flex flex-row items-center justify-between">
+                <div className="flex flex-col gap-0 lg:gap-1">
+                  <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Distribusi kategori</h2>
+                  <p className="hidden text-[12px] leading-4 text-gw-muted lg:block">
+                    Persentase objek terdeteksi hari ini
+                  </p>
+                </div>
+                <span className="text-[12px] leading-4 text-gw-muted lg:inline-flex lg:items-center lg:rounded-lg lg:border lg:border-gw-border lg:bg-gw-bg lg:px-3 lg:py-1 lg:font-medium lg:text-gw-body">
+                  Hari ini
+                </span>
+              </div>
 
-          {isLive && totalItems === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
-              Belum ada objek terdeteksi hari ini.
-            </p>
-          ) : (
-            <ul className="mt-3 flex flex-col gap-2">
-              {distribution.map((item) => (
-                <li key={item.id} className="flex flex-col gap-1">
-                  <div className="flex flex-row items-center justify-between">
-                    <span className="flex flex-row items-center gap-2">
+              <p className="text-[12px] leading-4 text-gw-muted lg:hidden">Persentase objek terdeteksi hari ini</p>
+
+              {isLive && totalItems === 0 ? (
+                <p className="rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
+                  Belum ada objek terdeteksi hari ini.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {distribution.map((item) => (
+                    <li key={item.id} className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-3">
+                      <div className="flex items-center justify-between lg:w-16 lg:shrink-0 lg:justify-start lg:gap-2">
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="h-[7px] w-[7px] rounded-full"
+                            style={{ backgroundColor: WASTE_CATEGORIES[item.id].color }}
+                            aria-hidden="true"
+                          />
+                          <span className="text-[12px] font-medium leading-4 text-gw-subtle">
+                            {WASTE_CATEGORIES[item.id].name}
+                          </span>
+                        </span>
+                        <span className="text-[12px] font-semibold leading-4 text-gw-muted lg:hidden">
+                          {item.percent}%
+                        </span>
+                      </div>
+                      <div className="h-[6px] w-full rounded-[24px] bg-gw-line lg:h-2 lg:flex-1">
+                        <div
+                          className="h-[6px] rounded-[24px] lg:h-2"
+                          style={{ width: `${item.percent}%`, backgroundColor: WASTE_CATEGORIES[item.id].color }}
+                        />
+                      </div>
+                      <span className="hidden w-12 text-right text-[12px] font-semibold leading-4 text-gw-ink lg:block">
+                        {item.percent}%
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Alur deteksi → pemilahan */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:gap-4 lg:p-5">
+              <div className="flex flex-col gap-3 lg:gap-1">
+                <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Alur deteksi → pemilahan</h2>
+                <p className="text-[12px] leading-[1.5] text-gw-muted lg:leading-4">
+                  <span className="lg:hidden">
+                    Angka SORTED berasal dari konfirmasi arm robot, bukan dari deteksi kamera.
+                  </span>
+                  <span className="hidden lg:inline">
+                    Objek terdeteksi belum tentu berhasil dipilah. Angka SORTED berasal dari konfirmasi arm robot.
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+                {flow.map((step, index) => (
+                  <React.Fragment key={step.label}>
+                    <div className="flex flex-row items-center justify-between rounded-lg border border-gw-border bg-[#F8FAF9] px-3 py-2 lg:w-[135.6px] lg:shrink-0 lg:flex-col lg:items-start lg:gap-1 lg:py-[13px]">
+                      <div className="flex flex-row items-center gap-2 lg:gap-0">
+                        <span className="text-[12px] font-semibold leading-4 text-gw-muted lg:hidden">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-[12px] font-semibold leading-4 tracking-[0.6px] text-gw-body lg:tracking-[1.1px] lg:text-gw-muted">
+                          {step.label}
+                        </span>
+                      </div>
                       <span
-                        className="h-[7px] w-[7px] rounded-full"
-                        style={{ backgroundColor: WASTE_CATEGORIES[item.id].color }}
-                        aria-hidden="true"
-                      />
-                      <span className="text-[12px] font-medium text-[#334155]">{WASTE_CATEGORIES[item.id].name}</span>
-                    </span>
-                    <span className="text-[12px] font-semibold text-gw-muted">{item.percent}%</span>
-                  </div>
-                  <div className="h-[6px] w-full rounded-[24px] bg-gw-track">
-                    <div
-                      className="h-[6px] rounded-[24px]"
-                      style={{ width: `${item.percent}%`, backgroundColor: WASTE_CATEGORIES[item.id].color }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                        className={`text-[16px] font-bold leading-[22px] ${
+                          index === flow.length - 1
+                            ? 'text-gw-primary'
+                            : index === flow.length - 2
+                              ? 'text-[#AE5F05]'
+                              : 'text-gw-ink'
+                        }`}
+                      >
+                        {formatNumber(step.value)}
+                      </span>
+                    </div>
+                    {index < flow.length - 1 && (
+                      <span className="hidden w-[7px] text-[20px] leading-[27px] text-[#72777E] lg:block" aria-hidden="true">
+                        ›
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
 
-        {/* Alur deteksi → pemilahan */}
-        <div className="mt-5 rounded-2xl border border-gw-border bg-white p-4">
-          <h2 className="text-[16px] font-bold text-gw-ink">Alur deteksi → pemilahan</h2>
-          <p className="mt-1 text-[12px] leading-[1.5] text-gw-muted">
-            Angka SORTED berasal dari konfirmasi arm robot, bukan dari deteksi kamera.
-          </p>
-
-          <ol className="mt-3 flex flex-col gap-2">
-            {flow.map((step, index) => (
-              <li
-                key={step.label}
-                className="flex flex-row items-center justify-between rounded-lg border border-gw-border bg-[#F8FAF9] px-3 py-2"
-              >
-                <span className="flex flex-row items-center gap-2">
-                  <span className="text-[12px] font-semibold text-gw-muted">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="text-[12px] font-semibold tracking-[0.6px] text-gw-body">{step.label}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-[4px] rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2 py-1 lg:gap-2 lg:rounded-[24px] lg:px-3">
+                  <span className="h-[6px] w-[6px] rounded-full bg-[#DC2626] lg:bg-[#DC2626]" aria-hidden="true" />
+                  <span className="text-[12px] font-bold leading-4 text-[#B91C1C] lg:font-semibold lg:text-[#991B1B]">
+                    FAILED {formatNumber(failed)}
+                  </span>
                 </span>
-                <span
-                  className={
-                    index === flow.length - 1
-                      ? 'text-[16px] font-bold text-gw-primary'
-                      : index === flow.length - 2
-                        ? 'text-[16px] font-bold text-[#AE5F05]'
-                        : 'text-[16px] font-bold text-gw-ink'
-                  }
+                <span className="inline-flex items-center gap-[4px] rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-1 lg:gap-2 lg:rounded-[24px] lg:bg-[#F1F5F9] lg:px-3">
+                  <span className="h-[6px] w-[6px] rounded-full bg-gw-muted" aria-hidden="true" />
+                  <span className="text-[12px] font-bold leading-4 text-gw-body lg:font-semibold">
+                    REJECTED {formatNumber(DEMO.rejected)}
+                  </span>
+                </span>
+                <p className="hidden text-[12px] leading-4 text-gw-muted lg:block lg:flex-1 lg:text-right">
+                  Confidence &lt; 0,50 → ditolak
+                </p>
+              </div>
+
+              <p className="text-[12px] leading-4 text-gw-muted lg:hidden">Confidence &lt; 0,50 → ditolak</p>
+            </div>
+          </div>
+
+          <div className="flex w-full flex-col gap-5 lg:w-[512px] lg:shrink-0">
+            {/* Kapasitas penampungan */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:p-5">
+              <div className="flex flex-row items-center justify-between">
+                <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Kapasitas penampungan</h2>
+                <span className="inline-flex rounded-lg border border-gw-border bg-[#F8FAF9] px-2 py-1 text-[12px] font-semibold leading-4 text-gw-muted lg:rounded-lg">
+                  Estimasi
+                </span>
+              </div>
+              <p className="text-[12px] leading-[1.5] text-gw-muted lg:leading-4">
+                Dihitung dari jumlah objek masuk, bukan volume atau berat aktual.
+              </p>
+
+              {isLive && capacityBins.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
+                  Belum ada data kapasitas.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {capacityList.map((item) => (
+                    <li key={item.id} className="flex flex-col gap-1">
+                      <div className="flex flex-row items-center justify-between">
+                        <span className="text-[12px] font-medium leading-4 text-gw-subtle">
+                          {WASTE_CATEGORIES[item.id].name}
+                        </span>
+                        <span className="text-[12px] font-semibold leading-4 text-gw-muted">
+                          {formatNumber(item.items)} objek · {item.capacity}%
+                        </span>
+                      </div>
+                      <div className="h-[6px] w-full rounded-[24px] bg-gw-line">
+                        <div
+                          className="h-[6px] rounded-[24px]"
+                          style={{
+                            width: `${Math.min(100, item.capacity)}%`,
+                            backgroundColor: WASTE_CATEGORIES[item.id].color,
+                          }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Aktivitas terakhir */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:p-5">
+              <div className="flex flex-row items-center justify-between">
+                <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Aktivitas terakhir</h2>
+                <Link
+                  href="/live-cam"
+                  className="text-[12px] font-semibold leading-4 text-gw-primary transition-colors hover:text-gw-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
                 >
-                  {formatNumber(step.value)}
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-3 flex flex-row flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2 py-1">
-              <span className="h-[6px] w-[6px] rounded-full bg-[#B91C1C]" aria-hidden="true" />
-              <span className="text-[12px] font-bold text-[#B91C1C]">FAILED {formatNumber(failed)}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1">
-              <span className="h-[6px] w-[6px] rounded-full bg-gw-muted" aria-hidden="true" />
-              <span className="text-[12px] font-bold text-gw-body">REJECTED {formatNumber(DEMO.rejected)}</span>
-            </span>
-          </div>
-          <p className="mt-2 text-[12px] text-gw-muted">Confidence &lt; 0,50 → ditolak</p>
-        </div>
-
-        {/* Kapasitas penampungan */}
-        <div className="mt-5 rounded-2xl border border-gw-border bg-white p-4">
-          <div className="flex flex-row items-center justify-between">
-            <h2 className="text-[16px] font-bold text-gw-ink">Kapasitas penampungan</h2>
-            <span className="inline-flex rounded-[24px] border border-gw-border bg-[#F8FAF9] px-2 py-1 text-[12px] font-semibold text-gw-muted">
-              Estimasi
-            </span>
-          </div>
-          <p className="mt-1 text-[12px] leading-[1.5] text-gw-muted">
-            Dihitung dari jumlah objek masuk, bukan volume atau berat aktual.
-          </p>
-
-          {isLive && capacityBins.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-gw-border p-4 text-[12px] text-gw-muted">
-              Belum ada data kapasitas.
-            </p>
-          ) : (
-            <ul className="mt-3 flex flex-col gap-2">
-              {capacityList.map((item) => (
-                <li key={item.id} className="flex flex-col gap-1">
-                  <div className="flex flex-row items-center justify-between">
-                    <span className="text-[12px] font-medium text-[#334155]">{WASTE_CATEGORIES[item.id].name}</span>
-                    <span className="text-[12px] font-semibold text-gw-muted">
-                      {formatNumber(item.items)} objek · {item.capacity}%
+                  Lihat riwayat →
+                </Link>
+              </div>
+              <ul className="flex flex-col">
+                {activities.map((item) => (
+                  <li key={`${item.time}-${item.text}`} className="flex flex-row items-center gap-3 py-2 lg:py-0 lg:[&:not(:last-child)]:mb-3">
+                    <span className="w-[52px] shrink-0 text-[12px] font-semibold leading-[18px] text-gw-muted lg:w-[56px] lg:font-medium lg:leading-4">
+                      {item.time}
                     </span>
-                  </div>
-                  <div className="h-[6px] w-full rounded-[24px] bg-gw-track">
-                    <div
-                      className="h-[6px] rounded-[24px]"
-                      style={{
-                        width: `${Math.min(100, item.capacity)}%`,
-                        backgroundColor: WASTE_CATEGORIES[item.id].color,
-                      }}
+                    <span
+                      className={`h-[5px] w-[5px] shrink-0 rounded-full lg:h-[5px] lg:w-[5px] ${TONE_DOT[item.tone]}`}
+                      aria-hidden="true"
                     />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* Aktivitas terakhir */}
-        <div className="mt-5 rounded-2xl border border-gw-border bg-white p-4">
-          <div className="flex flex-row items-center justify-between">
-            <h2 className="text-[16px] font-bold text-gw-ink">Aktivitas terakhir</h2>
-            <Link
-              href="/live-cam"
-              className="text-[12px] font-semibold text-gw-primary transition-colors hover:text-gw-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
-            >
-              Lihat riwayat →
-            </Link>
+                    <span className="text-[12px] leading-[18px] text-gw-body lg:leading-4">{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <ul className="mt-1 flex flex-col">
-            {activities.map((item, index) => (
-              <li
-                key={`${item.time}-${item.text}`}
-                className={
-                  index === activities.length - 1
-                    ? 'flex flex-row items-center gap-3 py-2'
-                    : 'flex flex-row items-center gap-3 border-b border-[#EEF2F0] py-2'
-                }
-              >
-                <span className="w-[52px] shrink-0 text-[12px] font-semibold text-gw-muted">{item.time}</span>
-                <span className={`h-[6px] w-[6px] shrink-0 rounded-full ${TONE_DOT[item.tone]}`} aria-hidden="true" />
-                <span className="text-[12px] leading-[1.4] text-[#334155]">{item.text}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </PublicShell>
