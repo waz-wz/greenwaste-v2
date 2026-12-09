@@ -149,8 +149,8 @@ export function PublicDashboard() {
 
   const kpiCards = [
     { label: 'OBJEK TERDETEKSI', value: formatNumber(detected), unit: 'objek', note: 'Kamera · hari ini', tone: 'text-gw-ink', noteWidth: 'max-w-[92px]' },
-    { label: 'BERHASIL DIPILAH', value: formatNumber(sorted), unit: 'objek', note: 'Konfirmasi arm robot', tone: 'text-gw-primary', noteWidth: 'max-w-[110px]' },
-    { label: 'GAGAL DIPILAH', value: formatNumber(failed), unit: 'objek', note: 'Termasuk objek jatuh', tone: 'text-[#B91C1C]', noteWidth: 'max-w-[140px]' },
+    { label: 'BERHASIL DIPILAH', value: formatNumber(sorted), unit: 'objek', note: 'Konfirmasi arm robot', tone: 'text-gw-primary dark:text-[#34D399]', noteWidth: 'max-w-[110px]' },
+    { label: 'GAGAL DIPILAH', value: formatNumber(failed), unit: 'objek', note: 'Termasuk objek jatuh', tone: 'text-[#B91C1C] dark:text-rose-300', noteWidth: 'max-w-[140px]' },
     {
       label: 'SORTING SUCCESS RATE',
       value: formatDecimal(successRate),
@@ -166,7 +166,7 @@ export function PublicDashboard() {
       <section className="mx-auto flex w-full max-w-[1440px] flex-col gap-0 px-0 pb-0 pt-0 lg:gap-5 lg:px-12 lg:pb-[76px] lg:pt-7">
         <div className="flex w-full flex-col gap-2 px-5 pb-4 pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-0 lg:px-0 lg:pb-0 lg:pt-0">
           <div className="flex w-full flex-col gap-2 lg:max-w-[640px] lg:gap-1">
-            <p className="text-[12px] font-semibold leading-4 tracking-[1.6px] text-gw-primary">DASHBOARD PUBLIK</p>
+            <p className="text-[12px] font-semibold leading-4 tracking-[1.6px] text-gw-primary dark:text-[#34D399]">DASHBOARD PUBLIK</p>
             <h1
               id="dashboard-title"
               className="w-full max-w-[350px] text-[28px] font-semibold leading-[1.18] tracking-[-0.6px] text-gw-ink lg:max-w-none lg:leading-[38px] lg:tracking-[-0.5px]"
@@ -185,19 +185,19 @@ export function PublicDashboard() {
             <span
               className={
                 isLive
-                  ? 'inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 lg:py-2'
-                  : 'inline-flex items-center gap-2 rounded-[24px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 lg:py-2'
+                  ? 'inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 dark:border-[#065F46] dark:bg-gw-techIcon lg:py-2'
+                  : 'inline-flex items-center gap-2 rounded-[24px] border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 dark:border-amber-800 dark:bg-amber-950 lg:py-2'
               }
             >
               <span
-                className={isLive ? 'h-[6px] w-[6px] rounded-full bg-[#059669]' : 'h-[6px] w-[6px] rounded-full bg-[#D97706]'}
+                className={isLive ? 'h-[6px] w-[6px] rounded-full bg-[#059669] dark:bg-[#34D399]' : 'h-[6px] w-[6px] rounded-full bg-[#D97706] dark:bg-amber-400'}
                 aria-hidden="true"
               />
               <span
                 className={
                   isLive
-                    ? 'text-[12px] font-semibold leading-4 text-gw-primary'
-                    : 'text-[12px] font-semibold leading-4 text-[#92400E]'
+                    ? 'text-[12px] font-semibold leading-4 text-gw-primary dark:text-[#34D399]'
+                    : 'text-[12px] font-semibold leading-4 text-[#92400E] dark:text-amber-300'
                 }
               >
                 {isLive ? 'Data langsung' : 'Demo Data'}
@@ -207,23 +207,23 @@ export function PublicDashboard() {
             <span
               className={
                 isEmergencyStopped || telemetry.isEmergencyStopped
-                  ? 'order-2 inline-flex items-center gap-2 rounded-[24px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 lg:order-none lg:px-4 lg:py-2'
-                  : 'order-2 inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 lg:order-none lg:px-4 lg:py-2'
+                  ? 'order-2 inline-flex items-center gap-2 rounded-[24px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 dark:border-rose-800 dark:bg-rose-950 lg:order-none lg:px-4 lg:py-2'
+                  : 'order-2 inline-flex items-center gap-2 rounded-[24px] border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 dark:border-[#065F46] dark:bg-gw-techIcon lg:order-none lg:px-4 lg:py-2'
               }
             >
               <span
                 className={
                   isEmergencyStopped || telemetry.isEmergencyStopped
-                    ? 'h-[6px] w-[6px] rounded-full bg-[#B91C1C] lg:h-[7px] lg:w-[7px]'
-                    : 'h-[6px] w-[6px] rounded-full bg-[#047857] lg:h-[7px] lg:w-[7px]'
+                    ? 'h-[6px] w-[6px] rounded-full bg-[#B91C1C] dark:bg-rose-400 lg:h-[7px] lg:w-[7px]'
+                    : 'h-[6px] w-[6px] rounded-full bg-[#047857] dark:bg-[#34D399] lg:h-[7px] lg:w-[7px]'
                 }
                 aria-hidden="true"
               />
               <span
                 className={
                   isEmergencyStopped || telemetry.isEmergencyStopped
-                    ? 'text-[12px] font-bold leading-4 tracking-[0.8px] text-[#991B1B]'
-                    : 'text-[12px] font-bold leading-4 tracking-[0.8px] text-gw-primary'
+                    ? 'text-[12px] font-bold leading-4 tracking-[0.8px] text-[#991B1B] dark:text-rose-300'
+                    : 'text-[12px] font-bold leading-4 tracking-[0.8px] text-gw-primary dark:text-[#34D399]'
                 }
               >
                 {isEmergencyStopped || telemetry.isEmergencyStopped ? 'BERHENTI' : 'OPERASIONAL'}
@@ -252,8 +252,8 @@ export function PublicDashboard() {
                 key={device.label}
                 className={
                   index === devices.length - 1
-                    ? 'col-span-2 flex flex-col gap-1 rounded-xl border border-gw-border bg-white p-3 lg:col-span-1 lg:gap-2 lg:p-4'
-                    : 'flex flex-col gap-1 rounded-xl border border-gw-border bg-white p-3 lg:gap-2 lg:p-4'
+                    ? 'col-span-2 flex flex-col gap-1 rounded-xl border border-gw-border bg-gw-card p-3 lg:col-span-1 lg:gap-2 lg:p-4'
+                    : 'flex flex-col gap-1 rounded-xl border border-gw-border bg-gw-card p-3 lg:gap-2 lg:p-4'
                 }
               >
                 <div className="flex flex-row items-center gap-2">
@@ -288,7 +288,7 @@ export function PublicDashboard() {
             {kpiCards.map((card) => (
               <div
                 key={card.label}
-                className="flex flex-col gap-1 rounded-xl border border-gw-border bg-white px-4 py-3 lg:gap-2 lg:rounded-2xl lg:p-5"
+                className="flex flex-col gap-1 rounded-xl border border-gw-border bg-gw-card px-4 py-3 lg:gap-2 lg:rounded-2xl lg:p-5"
               >
                 <p className="whitespace-nowrap text-[12px] font-semibold leading-4 tracking-[0.2px] text-gw-muted lg:tracking-[1.1px]">
                   {card.label}
@@ -308,7 +308,7 @@ export function PublicDashboard() {
         <div className="flex w-full flex-col gap-5 px-5 pb-5 lg:flex-row lg:items-start lg:px-0 lg:pb-0">
           <div className="flex w-full flex-col gap-5 lg:w-[812px] lg:shrink-0">
             {/* Distribusi kategori */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-gw-card p-4 lg:p-5">
               <div className="flex flex-row items-center justify-between">
                 <div className="flex flex-col gap-0 lg:gap-1">
                   <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Distribusi kategori</h2>
@@ -362,7 +362,7 @@ export function PublicDashboard() {
             </div>
 
             {/* Alur deteksi → pemilahan */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:gap-4 lg:p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-gw-card p-4 lg:gap-4 lg:p-5">
               <div className="flex flex-col gap-3 lg:gap-1">
                 <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Alur deteksi → pemilahan</h2>
                 <p className="text-[12px] leading-[1.5] text-gw-muted lg:leading-4">
@@ -378,7 +378,7 @@ export function PublicDashboard() {
               <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
                 {flow.map((step, index) => (
                   <React.Fragment key={step.label}>
-                    <div className="flex flex-row items-center justify-between rounded-lg border border-gw-border bg-[#F8FAF9] px-3 py-2 lg:w-[135.6px] lg:shrink-0 lg:flex-col lg:items-start lg:gap-1 lg:py-[13px]">
+                    <div className="flex flex-row items-center justify-between rounded-lg border border-gw-border bg-gw-track px-3 py-2 lg:w-[135.6px] lg:shrink-0 lg:flex-col lg:items-start lg:gap-1 lg:py-[13px]">
                       <div className="flex flex-row items-center gap-2 lg:gap-0">
                         <span className="text-[12px] font-semibold leading-4 text-gw-muted lg:hidden">
                           {String(index + 1).padStart(2, '0')}
@@ -390,9 +390,9 @@ export function PublicDashboard() {
                       <span
                         className={`text-[16px] font-bold leading-[22px] ${
                           index === flow.length - 1
-                            ? 'text-gw-primary'
+                            ? 'text-gw-primary dark:text-[#34D399]'
                             : index === flow.length - 2
-                              ? 'text-[#AE5F05]'
+                              ? 'text-[#AE5F05] dark:text-[#F59E0B]'
                               : 'text-gw-ink'
                         }`}
                       >
@@ -400,7 +400,7 @@ export function PublicDashboard() {
                       </span>
                     </div>
                     {index < flow.length - 1 && (
-                      <span className="hidden w-[7px] text-[20px] leading-[27px] text-[#72777E] lg:block" aria-hidden="true">
+                      <span className="hidden w-[7px] text-[20px] leading-[27px] text-[#72777E] dark:text-gw-muted lg:block" aria-hidden="true">
                         ›
                       </span>
                     )}
@@ -409,13 +409,13 @@ export function PublicDashboard() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-[4px] rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2 py-1 lg:gap-2 lg:rounded-[24px] lg:px-3">
-                  <span className="h-[6px] w-[6px] rounded-full bg-[#DC2626] lg:bg-[#DC2626]" aria-hidden="true" />
-                  <span className="text-[12px] font-bold leading-4 text-[#B91C1C] lg:font-semibold lg:text-[#991B1B]">
+                <span className="inline-flex items-center gap-[4px] rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2 py-1 dark:border-rose-800 dark:bg-rose-950 lg:gap-2 lg:rounded-[24px] lg:px-3">
+                  <span className="h-[6px] w-[6px] rounded-full bg-[#DC2626] dark:bg-rose-400" aria-hidden="true" />
+                  <span className="text-[12px] font-bold leading-4 text-[#B91C1C] dark:text-rose-300 lg:font-semibold lg:text-[#991B1B] lg:dark:text-rose-300">
                     FAILED {formatNumber(failed)}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-[4px] rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-1 lg:gap-2 lg:rounded-[24px] lg:bg-[#F1F5F9] lg:px-3">
+                <span className="inline-flex items-center gap-[4px] rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] px-2 py-1 dark:border-gw-border dark:bg-gw-track lg:gap-2 lg:rounded-[24px] lg:bg-[#F1F5F9] lg:dark:bg-gw-track lg:px-3">
                   <span className="h-[6px] w-[6px] rounded-full bg-gw-muted" aria-hidden="true" />
                   <span className="text-[12px] font-bold leading-4 text-gw-body lg:font-semibold">
                     REJECTED {formatNumber(DEMO.rejected)}
@@ -432,10 +432,10 @@ export function PublicDashboard() {
 
           <div className="flex w-full flex-col gap-5 lg:w-[512px] lg:shrink-0">
             {/* Kapasitas penampungan */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-gw-card p-4 lg:p-5">
               <div className="flex flex-row items-center justify-between">
                 <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Kapasitas penampungan</h2>
-                <span className="inline-flex rounded-lg border border-gw-border bg-[#F8FAF9] px-2 py-1 text-[12px] font-semibold leading-4 text-gw-muted lg:rounded-lg">
+                <span className="inline-flex rounded-lg border border-gw-border bg-gw-track px-2 py-1 text-[12px] font-semibold leading-4 text-gw-muted lg:rounded-lg">
                   Estimasi
                 </span>
               </div>
@@ -475,12 +475,12 @@ export function PublicDashboard() {
             </div>
 
             {/* Aktivitas terakhir */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-gw-border bg-gw-card p-4 lg:p-5">
               <div className="flex flex-row items-center justify-between">
                 <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Aktivitas terakhir</h2>
                 <Link
                   href="/live-cam"
-                  className="text-[12px] font-semibold leading-4 text-gw-primary transition-colors hover:text-gw-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
+                  className="text-[12px] font-semibold leading-4 text-gw-primary transition-colors hover:text-gw-primaryHover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary dark:text-[#34D399] dark:hover:text-[#6EE7B7]"
                 >
                   Lihat riwayat →
                 </Link>
