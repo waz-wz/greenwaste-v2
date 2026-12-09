@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Star, X } from 'lucide-react';
+import Image from 'next/image';
+import { Star } from 'lucide-react';
 import { reviewService } from '@/services/reviewService';
 import { errorMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,7 @@ const FEEDBACK_CATEGORIES = ['Saran fitur', 'Masalah', 'Tampilan', 'Data & alat'
 
 export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [category, setCategory] = useState('');
   const [rating, setRating] = useState(4);
   const [message, setMessage] = useState('');
@@ -32,6 +34,7 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     setName('');
+    setEmail('');
     setCategory('');
     setRating(4);
     setMessage('');
@@ -120,9 +123,9 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#D1FAE5] transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="flex h-7 w-7 items-center justify-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <X className="h-[15px] w-[15px]" aria-hidden="true" />
+            <Image src="/assets/figcraft/icon-close.svg" alt="" width={15} height={15} className="h-[15px] w-[15px]" />
           </button>
         </div>
 
@@ -131,21 +134,38 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
             Bantu kami mengembangkan GreenWaste. Masukan dipakai untuk evaluasi pengembangan.
           </p>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="feedback-name" className="text-[12px] font-semibold text-gw-body">
-              Nama (opsional)
-            </label>
-            <input
-              ref={nameRef}
-              id="feedback-name"
-              type="text"
-              value={anonymous ? '' : name}
-              onChange={(event) => setName(event.target.value)}
-              disabled={anonymous}
-              placeholder="Nama Anda"
-              autoComplete="name"
-              className="min-h-[40px] w-full rounded-lg border border-gw-border bg-white px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
-            />
+          <div className="flex flex-row items-start gap-2">
+            <div className="flex w-full max-w-[141px] flex-col gap-2">
+              <label htmlFor="feedback-name" className="text-[12px] font-semibold text-gw-body">
+                Nama (opsional)
+              </label>
+              <input
+                ref={nameRef}
+                id="feedback-name"
+                type="text"
+                value={anonymous ? '' : name}
+                onChange={(event) => setName(event.target.value)}
+                disabled={anonymous}
+                placeholder="Nama Anda"
+                autoComplete="name"
+                className="min-h-[40px] w-full rounded-lg border border-gw-border bg-white px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
+              />
+            </div>
+            <div className="flex w-full max-w-[141px] flex-col gap-2">
+              <label htmlFor="feedback-email" className="text-[12px] font-semibold text-gw-body">
+                Email (opsional)
+              </label>
+              <input
+                id="feedback-email"
+                type="email"
+                value={anonymous ? '' : email}
+                onChange={(event) => setEmail(event.target.value)}
+                disabled={anonymous}
+                placeholder="nama@email.com"
+                autoComplete="email"
+                className="min-h-[40px] w-full rounded-lg border border-gw-border bg-white px-3 text-[12px] text-gw-ink placeholder:text-gw-muted focus-visible:border-gw-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gw-primary/25 disabled:bg-gw-bg disabled:text-gw-muted"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -218,7 +238,9 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
               aria-hidden="true"
               className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-lg border border-gw-border bg-white transition-colors peer-checked:border-gw-accent peer-checked:bg-gw-accent peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gw-primary"
             >
-              {anonymous && <Check className="h-3 w-3 text-white" strokeWidth={3.2} />}
+              {anonymous && (
+                <Image src="/assets/figcraft/icon-check.svg" alt="" width={18} height={18} className="h-[18px] w-[18px]" />
+              )}
             </span>
             <span className="text-[12px] font-medium text-gw-body">Kirim sebagai anonim</span>
           </label>
@@ -243,8 +265,8 @@ export function FeedbackPanel({ open, onClose }: FeedbackPanelProps) {
           </button>
 
           <p className="text-[12px] leading-[1.5] text-gw-muted">
-            Feedback dikirim dengan nama anonim bila opsi anonim dipilih. Rating menilai pengalaman
-            website, bukan akurasi mesin pemilahan.
+            Email tidak ditampilkan ke publik. Rating menilai pengalaman website, bukan akurasi mesin
+            pemilahan.
           </p>
         </form>
       </div>

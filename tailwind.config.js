@@ -20,7 +20,13 @@ module.exports = {
           primary: "#047857",
           primaryHover: "#065F46",
           accent: "#059669",
-          track: "#F1F5F3"
+          track: "#F1F5F3",
+          line: "#EEF2F0",
+          subtle: "#334155",
+          deep: "#0B1120",
+          techCard: "#0F172A",
+          techBorder: "#1E293B",
+          techIcon: "#052E2B"
         },
         waste: {
           glass: "#06b6d4",     // cyan-500
