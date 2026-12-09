@@ -9,6 +9,19 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        gw: {
+          bg: "#F5F7F6",
+          card: "#FFFFFF",
+          border: "#E4E9E6",
+          ink: "#0B1220",
+          body: "#475569",
+          muted: "#64748B",
+          soft: "#63738A",
+          primary: "#047857",
+          primaryHover: "#065F46",
+          accent: "#059669",
+          track: "#F1F5F3"
+        },
         waste: {
           glass: "#06b6d4",     // cyan-500
           cardboard: "#d97706", // amber-700 / orange-600
@@ -24,6 +37,9 @@ module.exports = {
           border: "#1F2937",
           subtle: "#374151"
         }
+      },
+      fontFamily: {
+        sans: ['"Noto Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       animation: {
         'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',

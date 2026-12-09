@@ -22,7 +22,7 @@ interface NavItem {
 const PUBLIC_NAV_ITEMS: NavItem[] = [
   {
     href: '/',
-    label: 'Landing Page',
+    label: 'Home',
     icon: Home,
   },
   {
@@ -77,9 +77,19 @@ export function FloatingBottomNav({ variant = 'public' }: FloatingBottomNavProps
   return (
     <nav
       aria-label={isAdmin ? 'Navigasi Panel Admin' : 'Navigasi Utama Publik'}
-      className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-1.5rem)]"
+      className={cn(
+        'fixed bottom-4 left-1/2 z-50 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 md:bottom-5',
+        !isAdmin && 'md:hidden'
+      )}
     >
-      <div className="flex items-center gap-1 p-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/90 dark:border-slate-700/80 shadow-xl shadow-slate-900/10 dark:shadow-black/40">
+      <div
+        className={cn(
+          'flex items-center gap-1 rounded-full border p-1 backdrop-blur-md',
+          isAdmin
+            ? 'border-slate-200/90 bg-white/90 shadow-xl shadow-slate-900/10 dark:border-slate-700/80 dark:bg-slate-900/90 dark:shadow-black/40'
+            : 'border-gw-border bg-white shadow-[0_8px_24px_rgba(11,18,32,0.12)]'
+        )}
+      >
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -90,19 +100,22 @@ export function FloatingBottomNav({ variant = 'public' }: FloatingBottomNavProps
               href={item.href}
               title={item.label}
               aria-label={item.label}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'flex items-center rounded-full font-semibold whitespace-nowrap transition-all',
                 isAdmin
                   ? 'gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm'
-                  : 'gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 text-xs sm:text-sm',
+                  : 'gap-2 px-4 py-3 text-[12px]',
                 isActive
                   ? isAdmin
                     ? 'bg-slate-900 text-white shadow-sm dark:bg-emerald-600'
-                    : 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    : 'bg-gw-primary text-white'
+                  : isAdmin
+                    ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                    : 'text-gw-body hover:bg-gw-bg hover:text-gw-ink'
               )}
             >
-              <Icon className="w-4 h-4 shrink-0" />
+              <Icon className={cn('shrink-0', isAdmin ? 'h-4 w-4' : 'h-[18px] w-[18px]')} aria-hidden="true" />
               <span className={isAdmin ? 'hidden sm:inline' : undefined}>{item.label}</span>
             </Link>
           );
