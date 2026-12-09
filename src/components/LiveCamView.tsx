@@ -64,9 +64,11 @@ const DEMO_BOXES: DemoBox[] = [
 ];
 
 const STATUS_BADGE: Record<HistoryStatus, string> = {
-  SORTED: 'border-[#A7F3D0] bg-[#ECFDF5] text-gw-primary',
-  PICKING: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
-  REJECTED: 'border-[#E2E8F0] bg-[#F8FAFC] text-gw-body',
+  SORTED:
+    'border-[#A7F3D0] bg-[#ECFDF5] text-gw-primary dark:border-[#065F46] dark:bg-gw-techIcon dark:text-[#34D399]',
+  PICKING:
+    'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E] dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300',
+  REJECTED: 'border-[#E2E8F0] bg-[#F8FAFC] text-gw-body dark:border-gw-border dark:bg-gw-track dark:text-gw-body',
 };
 
 const STATUS_BADGE_TRACKING: Record<HistoryStatus, string> = {
@@ -141,7 +143,7 @@ export function LiveCamView() {
         {/* Page header */}
         <div className="flex w-full flex-col gap-2 px-5 pb-3 pt-5 lg:flex-row lg:items-center lg:justify-between lg:gap-0 lg:px-0 lg:pb-0 lg:pt-0">
           <div className="flex w-full flex-col gap-2 lg:max-w-[640px] lg:gap-1">
-            <p className="text-[12px] font-semibold leading-4 tracking-[1.6px] text-gw-primary">
+            <p className="text-[12px] font-semibold leading-4 tracking-[1.6px] text-gw-primary dark:text-[#34D399]">
               LIVE CAMERA &amp; AI VISION
             </p>
             <h1
@@ -156,7 +158,7 @@ export function LiveCamView() {
           </div>
 
           <div className="flex flex-row flex-wrap items-center gap-2 lg:gap-3">
-            <span className="inline-flex items-center gap-2 rounded-[24px] border border-gw-border bg-white px-3 py-1 lg:py-2">
+            <span className="inline-flex items-center gap-2 rounded-[24px] border border-gw-border bg-gw-card px-3 py-1 lg:py-2">
               <span
                 className={
                   cameraOnline || isLive
@@ -165,11 +167,11 @@ export function LiveCamView() {
                 }
                 aria-hidden="true"
               />
-              <span className="text-[12px] font-semibold leading-4 text-[#334155]">
+              <span className="text-[12px] font-semibold leading-4 text-gw-subtle">
                 CAM-01 · {cameraOnline ? 'Online' : isLive ? 'Siaga' : 'Pratinjau'}
               </span>
             </span>
-            <span className="inline-flex items-center rounded-[24px] border border-gw-border bg-[#F8FAF9] px-3 py-1 lg:py-2">
+            <span className="inline-flex items-center rounded-[24px] border border-gw-border bg-gw-track px-3 py-1 lg:py-2">
               <span className="text-[12px] font-medium leading-4 text-gw-muted">
                 <span className="lg:hidden">Publik · read-only</span>
                 <span className="hidden lg:inline">Tampilan publik · read-only</span>
@@ -182,7 +184,7 @@ export function LiveCamView() {
           {/* Kolom kiri */}
           <div className="contents lg:flex lg:w-[900px] lg:shrink-0 lg:flex-col lg:gap-5">
             {/* Video */}
-            <div className="order-1 mx-5 mb-4 flex flex-col gap-3 rounded-2xl bg-[#0B1120] p-3 lg:mx-0 lg:mb-0 lg:w-full lg:p-4">
+            <div className="order-1 mx-5 mb-4 flex flex-col gap-3 rounded-2xl bg-[#0B1120] p-3 dark:shadow-[0_10px_28px_rgba(0,0,0,0.55)] dark:ring-1 dark:ring-gw-border lg:mx-0 lg:mb-0 lg:w-full lg:p-4">
               <div className="relative h-[220px] w-full overflow-hidden rounded-lg bg-[#0F172A] lg:h-[470px] lg:rounded-xl">
                 {cameraOnline ? (
                   <CameraFeed
@@ -346,7 +348,7 @@ export function LiveCamView() {
             </div>
 
             {/* Riwayat deteksi */}
-            <div className="order-3 mx-5 mb-4 flex flex-col gap-3 rounded-2xl border border-gw-border bg-white p-4 lg:mx-0 lg:mb-0 lg:p-5 lg:border lg:border-solid lg:border-gw-border lg:bg-white lg:p-5">
+            <div className="order-3 mx-5 mb-4 flex flex-col gap-3 rounded-2xl border border-gw-border bg-gw-card p-4 lg:mx-0 lg:mb-0 lg:p-5 lg:border lg:border-solid lg:border-gw-border lg:bg-gw-card lg:p-5">
               <div className="flex flex-row items-center justify-between gap-3">
                 <div className="flex flex-col gap-1">
                   <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">
@@ -371,7 +373,7 @@ export function LiveCamView() {
                 {DEMO_HISTORY.map((entry) => (
                   <li
                     key={`mobile-${entry.id}`}
-                    className="flex flex-col gap-2 rounded-lg border border-gw-border bg-[#F8FAF9] p-3"
+                    className="flex flex-col gap-2 rounded-lg border border-gw-border bg-gw-track p-3"
                   >
                     <div className="flex flex-row items-center justify-between">
                       <span className="text-[12px] font-bold leading-4 text-gw-ink">{entry.id}</span>
@@ -393,7 +395,7 @@ export function LiveCamView() {
 
               {/* Tabel desktop */}
               <div className="hidden lg:flex lg:flex-col lg:gap-3">
-                <div className="flex flex-row items-center gap-3 rounded-lg border border-gw-border bg-[#F8FAF9] px-4 py-2">
+                <div className="flex flex-row items-center gap-3 rounded-lg border border-gw-border bg-gw-track px-4 py-2">
                   <span className="w-16 text-[12px] font-semibold leading-4 tracking-[1.1px] text-gw-muted">OBJEK</span>
                   <span className="w-[150px] text-[12px] font-semibold leading-4 tracking-[1.1px] text-gw-muted">
                     KATEGORI
@@ -437,7 +439,7 @@ export function LiveCamView() {
           {/* Kolom kanan */}
           <div className="contents lg:flex lg:w-[424px] lg:shrink-0 lg:flex-col lg:gap-4">
             {/* Status kamera & AI */}
-            <div className="order-2 mx-5 mb-4 flex flex-col rounded-2xl border border-gw-border bg-white px-4 pb-2 pt-4 lg:mx-0 lg:mb-0 lg:order-2 lg:gap-1 lg:p-5 lg:pb-3">
+            <div className="order-2 mx-5 mb-4 flex flex-col rounded-2xl border border-gw-border bg-gw-card px-4 pb-2 pt-4 lg:mx-0 lg:mb-0 lg:order-2 lg:gap-1 lg:p-5 lg:pb-3">
               <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Status kamera &amp; AI</h2>
               <ul className="flex flex-col lg:gap-1">
                 {statusRows.map((row) => (
@@ -463,11 +465,11 @@ export function LiveCamView() {
             </div>
 
             {/* Sesi berjalan */}
-            <div className="order-4 mx-5 hidden flex-col gap-3 rounded-2xl border border-gw-border bg-white p-5 lg:order-3 lg:mx-0 lg:flex">
+            <div className="order-4 mx-5 hidden flex-col gap-3 rounded-2xl border border-gw-border bg-gw-card p-5 lg:order-3 lg:mx-0 lg:flex">
               <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Sesi berjalan</h2>
               <div className="grid grid-cols-2 gap-[10px]">
                 {sessionStats.map((stat) => (
-                  <div key={stat.label} className="flex flex-col gap-1 rounded-xl border border-gw-border bg-[#F8FAF9] px-4 py-3">
+                  <div key={stat.label} className="flex flex-col gap-1 rounded-xl border border-gw-border bg-gw-track px-4 py-3">
                     <p className="text-[12px] font-semibold leading-4 tracking-[1px] text-gw-muted">{stat.label}</p>
                     <p className="text-[20px] font-semibold leading-[27px] text-gw-ink">{stat.value}</p>
                     <p className="text-[12px] leading-4 text-gw-muted">{stat.note}</p>
@@ -477,16 +479,16 @@ export function LiveCamView() {
             </div>
 
             {/* Catatan deteksi ≠ pemilahan */}
-            <div className="order-4 mx-5 mb-3 flex flex-col gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 lg:order-4 lg:mx-0 lg:mb-0 lg:rounded-2xl lg:px-5 lg:py-4">
-              <h2 className="text-[16px] font-bold leading-[22px] text-[#92400E]">Deteksi ≠ pemilahan</h2>
-              <p className="text-[12px] leading-[19px] text-[#92400E] lg:leading-[19px]">
+            <div className="order-4 mx-5 mb-3 flex flex-col gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 dark:border-amber-800 dark:bg-amber-950 lg:order-4 lg:mx-0 lg:mb-0 lg:rounded-2xl lg:px-5 lg:py-4">
+              <h2 className="text-[16px] font-bold leading-[22px] text-[#92400E] dark:text-amber-300">Deteksi ≠ pemilahan</h2>
+              <p className="text-[12px] leading-[19px] text-[#92400E] dark:text-amber-300 lg:leading-[19px]">
                 Kotak pada video adalah hasil deteksi kamera. Keberhasilan pemilahan hanya dihitung setelah arm robot
                 melaporkan objek masuk penampungan.
               </p>
             </div>
 
             {/* Kategori terdeteksi */}
-            <div className="order-5 mx-5 mb-5 flex flex-col gap-2 rounded-2xl border border-gw-border bg-white p-4 lg:order-5 lg:mx-0 lg:mb-0 lg:gap-3 lg:p-5">
+            <div className="order-5 mx-5 mb-5 flex flex-col gap-2 rounded-2xl border border-gw-border bg-gw-card p-4 lg:order-5 lg:mx-0 lg:mb-0 lg:gap-3 lg:p-5">
               <div className="flex flex-row items-center justify-between">
                 <h2 className="text-[16px] font-bold leading-[22px] text-gw-ink">Kategori terdeteksi</h2>
                 <span className="text-[12px] leading-4 text-gw-muted">Hari ini</span>
@@ -495,14 +497,14 @@ export function LiveCamView() {
                 {categoryCounts.map((item) => (
                   <li
                     key={item.id}
-                    className="flex flex-row items-center gap-2 rounded-lg border border-gw-border bg-[#F8FAF9] px-3 py-2 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0"
+                    className="flex flex-row items-center gap-2 rounded-lg border border-gw-border bg-gw-track px-3 py-2 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0"
                   >
                     <span
                       className="h-[7px] w-[7px] shrink-0 rounded-full"
                       style={{ backgroundColor: WASTE_CATEGORIES[item.id].color }}
                       aria-hidden="true"
                     />
-                    <span className="flex-1 truncate text-[12px] font-medium leading-4 text-[#334155] lg:w-[84px] lg:flex-none">
+                    <span className="flex-1 truncate text-[12px] font-medium leading-4 text-gw-subtle lg:w-[84px] lg:flex-none">
                       {WASTE_CATEGORIES[item.id].name}
                     </span>
                     <span className="text-[12px] font-bold leading-4 text-gw-ink lg:font-semibold lg:text-gw-muted">
