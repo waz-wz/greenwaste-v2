@@ -110,7 +110,7 @@ export function FloatingBottomNav({ variant = 'public' }: FloatingBottomNavProps
               title={item.label}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex h-11 min-w-0 flex-1 items-center justify-center rounded-full text-[12px] font-semibold transition-colors',
+                'flex h-[42px] min-w-0 flex-1 items-center justify-center rounded-full text-[12px] font-semibold transition-colors',
                 'lg:h-auto lg:flex-none lg:gap-2 lg:whitespace-nowrap lg:px-4 lg:py-3',
                 isActive ? 'bg-gw-primary text-white' : 'text-gw-body hover:bg-gw-bg hover:text-gw-ink'
               )}
@@ -120,7 +120,7 @@ export function FloatingBottomNav({ variant = 'public' }: FloatingBottomNavProps
                 alt=""
                 width={18}
                 height={18}
-                className="h-[clamp(18px,6vw,24px)] w-[clamp(18px,6vw,24px)] shrink-0 lg:h-[18px] lg:w-[18px]"
+                className="h-[clamp(16px,4vw,18px)] w-[clamp(16px,4vw,18px)] shrink-0 lg:h-[18px] lg:w-[18px]"
               />
               <span className="hidden lg:inline">{item.label}</span>
             </Link>
