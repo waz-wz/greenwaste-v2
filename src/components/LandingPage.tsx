@@ -110,7 +110,7 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
 
 export function LandingPage() {
   return (
-    <PublicShell menu footer="landing">
+    <PublicShell menu footer="landing" footerNote="© 2026 GreenWaste · Tahap development">
       {/* Hero */}
       <section className="w-full bg-gw-bg">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-5 pb-8 pt-7 lg:flex-row lg:items-center lg:justify-between lg:gap-14 lg:px-12 lg:py-[72px]">
