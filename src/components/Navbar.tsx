@@ -34,7 +34,7 @@ type NavbarProps = PublicNavbarProps | AdminNavbarProps;
 export function Navbar(props: NavbarProps) {
   const { variant } = props;
   // Sumber tunggal state tema: context dari `ThemeProvider` di root layout.
-  const { isDark, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 transition-colors">
@@ -101,26 +101,28 @@ export function Navbar(props: NavbarProps) {
 
         {/* Right Actions */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          {/* Theme Toggle (Always available) */}
+          {/* Theme Toggle (Always available) — dua tombol statis, dipilih `dark:` */}
           <button
             type="button"
             onClick={toggleTheme}
-            aria-pressed={isDark}
-            title={isDark ? 'Ganti ke Tampilan Terang' : 'Ganti ke Tampilan Gelap'}
-            aria-label={isDark ? 'Ganti ke Tampilan Terang' : 'Ganti ke Tampilan Gelap'}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium transition-colors"
+            aria-pressed="false"
+            title="Ganti ke Tampilan Gelap"
+            aria-label="Ganti ke Tampilan Gelap"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium transition-colors dark:hidden"
           >
-            {isDark ? (
-              <>
-                <Sun className="w-4 h-4 text-amber-400" />
-                <span className="hidden sm:inline">Terang</span>
-              </>
-            ) : (
-              <>
-                <Moon className="w-4 h-4 text-slate-600" />
-                <span className="hidden sm:inline">Gelap</span>
-              </>
-            )}
+            <Moon className="w-4 h-4 text-slate-600" />
+            <span className="hidden sm:inline">Gelap</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-pressed="true"
+            title="Ganti ke Tampilan Terang"
+            aria-label="Ganti ke Tampilan Terang"
+            className="hidden items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium transition-colors dark:flex"
+          >
+            <Sun className="w-4 h-4 text-amber-400" />
+            <span className="hidden sm:inline">Terang</span>
           </button>
 
           {/* Admin-only controls */}

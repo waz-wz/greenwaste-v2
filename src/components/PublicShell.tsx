@@ -59,7 +59,7 @@ export function PublicShell({
   footerNote = '© 2026 GreenWaste · Tahap development · data simulasi',
 }: PublicShellProps) {
   const pathname = usePathname();
-  const { isDark, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const closeFeedback = useCallback(() => setFeedbackOpen(false), []);
@@ -96,19 +96,30 @@ export function PublicShell({
               <DevelopmentBadge />
             </div>
 
+            {/*
+              Dua tombol statis (satu per tema), markup identik di server dan
+              klien. `html.dark` dari skrip boot + varian `dark:` menentukan mana
+              yang tampil, jadi tidak ada state tema di markup ini.
+            */}
             <button
               type="button"
               onClick={toggleTheme}
-              aria-pressed={isDark}
-              aria-label={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              title={isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gw-border bg-gw-track text-gw-body transition-colors hover:bg-gw-line hover:text-gw-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary"
+              aria-pressed="false"
+              aria-label="Ganti ke mode gelap"
+              title="Ganti ke mode gelap"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gw-border bg-gw-track text-gw-body transition-colors hover:bg-gw-line hover:text-gw-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary dark:hidden"
             >
-              {isDark ? (
-                <Sun className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Moon className="h-5 w-5" aria-hidden="true" />
-              )}
+              <Moon className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed="true"
+              aria-label="Ganti ke mode terang"
+              title="Ganti ke mode terang"
+              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gw-border bg-gw-track text-gw-body transition-colors hover:bg-gw-line hover:text-gw-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gw-primary dark:flex"
+            >
+              <Sun className="h-5 w-5" aria-hidden="true" />
             </button>
 
             {menu && (
