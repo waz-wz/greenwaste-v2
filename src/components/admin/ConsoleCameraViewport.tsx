@@ -196,7 +196,7 @@ export function ConsoleCameraViewport({
                 <button
                   type="button"
                   onClick={() => void startWebcam()}
-                  className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-500"
+                  className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-700"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Coba Lagi
@@ -375,9 +375,9 @@ function SimulationFeed() {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle,rgba(148,163,184,0.18)_1px,transparent_1px)] [background-size:18px_18px]">
       <div className="text-center">
-        <Camera className="mx-auto h-8 w-8 text-slate-500" />
+        <Camera className="mx-auto h-8 w-8 text-slate-400" />
         <p className="mt-2 text-xs font-semibold text-slate-300">Mode simulasi</p>
-        <p className="mt-0.5 text-[10px] text-slate-500">
+        <p className="mt-0.5 text-[10px] text-slate-400">
           Pilih Kamera atau IP Cam lewat panel Sumber.
         </p>
       </div>

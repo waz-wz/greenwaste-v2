@@ -121,7 +121,7 @@ export function AdminLiveConsole() {
                 Conveyor Control
               </p>
               <h1 className="text-xs font-bold tracking-wide text-white sm:text-sm">
-                Operator Console <span className="text-cyan-500/70">V1</span>
+                Operator Console <span className="text-cyan-500">V1</span>
               </h1>
             </div>
           </div>
@@ -188,7 +188,7 @@ export function AdminLiveConsole() {
         <aside className="flex w-full max-w-[19rem] shrink-0 flex-col gap-3 overflow-hidden max-lg:hidden min-[1100px]:max-w-[21rem]">
           {/* Item aktif */}
           <section className="shrink-0 rounded-xl border border-[#16202b] bg-[#0b1219] p-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
               Item Aktif
             </p>
 
@@ -209,14 +209,14 @@ export function AdminLiveConsole() {
                     <p className="truncate text-xs font-bold text-white">
                       {beltItem.itemName}
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[10px] text-slate-400">
                       {beltItem.category} · {beltItem.timestamp}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[10px] text-slate-500">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
                     <span>Keyakinan</span>
                     <span className="font-bold text-slate-300">
                       {beltItem.confidence}%
@@ -234,14 +234,14 @@ export function AdminLiveConsole() {
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-xs text-slate-500">Menunggu item…</p>
+              <p className="mt-2 text-xs text-slate-400">Menunggu item…</p>
             )}
           </section>
 
           {/* Hitungan objek per kelas */}
           <section className="flex min-h-0 flex-1 flex-col rounded-xl border border-[#16202b] bg-[#0b1219] p-3">
             <div className="flex shrink-0 items-baseline justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
                 Objek Terdeteksi
               </p>
               <span className="font-mono text-sm font-bold text-white">
@@ -293,7 +293,7 @@ export function AdminLiveConsole() {
 
           {/* Kontrol kecepatan */}
           <section className="shrink-0 rounded-xl border border-[#16202b] bg-[#0b1219] p-3">
-            <div className="flex items-center justify-between text-[10px] text-slate-500">
+            <div className="flex items-center justify-between text-[10px] text-slate-400">
               <span className="inline-flex items-center gap-1.5">
                 <Gauge className="h-3 w-3" /> Kecepatan belt
               </span>
@@ -410,11 +410,11 @@ function FooterStat({
 }) {
   return (
     <div className="flex items-baseline gap-1 rounded-md border border-[#16202b] bg-[#0b1219] px-2 py-1">
-      <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-600">
+      <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
         {label}
       </span>
       <span className="font-mono text-xs font-bold text-white">{value}</span>
-      {unit && <span className="text-[9px] text-slate-600">{unit}</span>}
+      {unit && <span className="text-[9px] text-slate-400">{unit}</span>}
     </div>
   );
 }

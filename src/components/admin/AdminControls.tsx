@@ -107,7 +107,7 @@ export function AdminControls() {
                     className={cn(
                       'p-1.5 rounded-lg shrink-0',
                       isSelected
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-emerald-700 text-white'
                         : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     )}
                   >

@@ -359,7 +359,7 @@ export function LiveCamView() {
                     Status pemilahan hanya SORTED setelah arm robot mengonfirmasi pengambilan.
                   </p>
                 </div>
-                <span className="text-[12px] font-semibold leading-4 text-gw-primary">
+                <span className="text-[12px] font-semibold leading-4 text-gw-primary dark:text-emerald-400">
                   <span className="lg:hidden">Semua →</span>
                   <span className="hidden lg:inline">Semua riwayat →</span>
                 </span>

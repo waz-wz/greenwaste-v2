@@ -151,7 +151,7 @@ export function AdminReviews() {
                   {rev.adminReply && replyingId !== rev.id && (
                     <div className="ml-3 pl-3 py-2.5 pr-3 rounded-r-xl rounded-bl-xl border-l-4 border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/35 space-y-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white">
                           <ShieldCheck className="w-3 h-3" />
                           <span>Balasan Pengurus / Admin</span>
                         </span>
@@ -193,7 +193,7 @@ export function AdminReviews() {
                           type="button"
                           disabled={!replyDraft.trim()}
                           onClick={() => handleSendReply(rev.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>Kirim Balasan</span>

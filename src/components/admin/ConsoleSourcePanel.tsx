@@ -153,7 +153,7 @@ export function ConsoleSourcePanel({
             })}
           </div>
 
-          <p className="text-[10px] text-slate-500">Aktif: {statusLabel}</p>
+          <p className="text-[10px] text-slate-400">Aktif: {statusLabel}</p>
 
           {cameraSource === 'simulation' && (
             <p className="text-[11px] leading-relaxed text-slate-400">
@@ -168,7 +168,7 @@ export function ConsoleSourcePanel({
                 Frame webcam dikirim ke server untuk inference. Izinkan akses
                 kamera pada browser saat diminta.
               </p>
-              <p className="text-slate-500">
+              <p className="text-slate-400">
                 Kamera yang dipakai adalah kamera default perangkat ini.
               </p>
             </div>
@@ -177,7 +177,7 @@ export function ConsoleSourcePanel({
           {cameraSource === 'ipcam' && (
             <form onSubmit={handleSubmit} className="space-y-2">
               <label className="block">
-                <span className="mb-1 block text-[10px] font-semibold text-slate-500">
+                <span className="mb-1 block text-[10px] font-semibold text-slate-400">
                   URL stream
                 </span>
                 <input
@@ -189,7 +189,7 @@ export function ConsoleSourcePanel({
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[10px] font-semibold text-slate-500">
+                <span className="mb-1 block text-[10px] font-semibold text-slate-400">
                   Token (opsional)
                 </span>
                 <input
@@ -207,7 +207,7 @@ export function ConsoleSourcePanel({
               )}
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-500"
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-700"
               >
                 <MonitorPlay className="h-3 w-3" />
                 Terapkan
