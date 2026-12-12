@@ -339,11 +339,11 @@ export function LiveCamView() {
               </div>
 
               <div className="hidden w-full flex-row items-center justify-between gap-4 px-1 py-1 lg:flex">
-                <p className="text-[12px] leading-4 text-[#6E7D93]">
+                <p className="text-[12px] leading-4 text-[#75859C]">
                   Bounding box berasal dari pipeline deteksi kamera. Pratinjau desain — aliran aktual muncul saat
                   perangkat terhubung.
                 </p>
-                <p className="shrink-0 text-[12px] font-medium leading-4 text-[#6E7D93]">Terakhir diterima {clock}</p>
+                <p className="shrink-0 text-[12px] font-medium leading-4 text-[#75859C]">Terakhir diterima {clock}</p>
               </div>
             </div>
 

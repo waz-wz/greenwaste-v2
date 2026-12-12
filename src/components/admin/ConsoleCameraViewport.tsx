@@ -35,7 +35,7 @@ const SOURCE_LABEL: Record<CameraSource, string> = {
 
 const srgbChannel = (value: number): number => {
   const channel = value / 255;
-  return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+  return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
 };
 
 const relativeLuminance = (hex: string): number => {

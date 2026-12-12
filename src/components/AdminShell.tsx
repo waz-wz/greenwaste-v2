@@ -150,7 +150,7 @@ export function AdminShell({ children, fullBleed = false }: AdminShellProps) {
             <button
               type="submit"
               disabled={isVerifyingPin}
-              className="w-full py-3 px-5 rounded-xl text-base font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-sm active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3 px-5 rounded-xl text-base font-bold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isVerifyingPin ? 'Memeriksa PIN...' : 'Masuk ke Dashboard Admin'}
             </button>
