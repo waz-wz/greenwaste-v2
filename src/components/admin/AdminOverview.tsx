@@ -76,7 +76,7 @@ export function AdminOverview() {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             Isi Tong Sampah Saat Ini
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Pantauan kapasitas 6 tong. Buka menu Setting untuk mengosongkan tong.
           </p>
         </div>

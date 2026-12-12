@@ -136,8 +136,8 @@ export function Navbar(props: NavbarProps) {
                   className={cn(
                     'flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all',
                     props.mode === 'AUTO'
-                      ? 'bg-emerald-600 text-white font-semibold shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-emerald-700 text-white font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900'
                   )}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -149,8 +149,8 @@ export function Navbar(props: NavbarProps) {
                   className={cn(
                     'flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all',
                     props.mode === 'MANUAL'
-                      ? 'bg-amber-500 text-white font-semibold shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-amber-700 text-white font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900'
                   )}
                 >
                   <Hand className="w-3.5 h-3.5" />
@@ -163,7 +163,7 @@ export function Navbar(props: NavbarProps) {
                 <button
                   type="button"
                   onClick={props.onResetEmergency}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all active:scale-95"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white dark:focus-visible:ring-offset-slate-900"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Nyalakan Mesin</span>

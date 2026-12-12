@@ -210,7 +210,7 @@ export function AdminShell({ children, fullBleed = false }: AdminShellProps) {
 
       {!fullBleed && (
         <footer className="border-t border-slate-200 dark:border-slate-800 pt-5 pb-28 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="max-w-7xl mx-auto text-center text-sm text-slate-600 dark:text-slate-400">
             GreenWaste • Panel Pengurus &amp; Teknisi Pemilah Sampah
           </div>
         </footer>

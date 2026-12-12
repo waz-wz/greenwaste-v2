@@ -50,7 +50,7 @@ export function ManualOverrideControls({
             'text-xs font-semibold px-2.5 py-0.5 rounded-full border',
             isManual
               ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
-              : 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+              : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
           )}
         >
           {isManual ? 'Aktif' : 'Otomatis'}

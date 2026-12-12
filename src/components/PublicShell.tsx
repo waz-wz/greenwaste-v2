@@ -230,7 +230,7 @@ export function PublicShell({
                 <p className="w-full max-w-[244px] text-[12px] leading-[1.55] text-gw-muted">
                   Kontrol perangkat dan pengelolaan feedback hanya untuk operator terautentikasi.
                 </p>
-                <Link href="/admin" className="flex items-center gap-2 text-[12px] font-semibold text-gw-primary">
+                <Link href="/admin" className="flex items-center gap-2 text-[12px] font-semibold text-gw-primary dark:text-emerald-400">
                   <span>Login Admin</span>
                   <span aria-hidden="true">→</span>
                 </Link>

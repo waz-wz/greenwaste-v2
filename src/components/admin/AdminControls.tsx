@@ -189,7 +189,7 @@ export function AdminControls() {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Kosongkan Tong Sampah
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Reset hitungan tong setelah petugas mengosongkannya.
             </p>
           </div>

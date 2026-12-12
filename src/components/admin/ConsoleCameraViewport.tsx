@@ -33,6 +33,40 @@ const SOURCE_LABEL: Record<CameraSource, string> = {
   ipcam: 'IP Cam',
 };
 
+const srgbChannel = (value: number): number => {
+  const channel = value / 255;
+  return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+};
+
+const relativeLuminance = (hex: string): number => {
+  const value = hex.replace('#', '');
+  return (
+    0.2126 * srgbChannel(parseInt(value.slice(0, 2), 16)) +
+    0.7152 * srgbChannel(parseInt(value.slice(2, 4), 16)) +
+    0.0722 * srgbChannel(parseInt(value.slice(4, 6), 16))
+  );
+};
+
+const contrastRatio = (a: number, b: number): number =>
+  (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+const WHITE_LUMINANCE = 1;
+const OVERLAY_INK_LUMINANCE = relativeLuminance('#0B1220');
+
+/**
+ * Label overlay kamera berada di atas warna kategori. Teks putih gagal 4,5:1
+ * pada lima dari enam warna kategori, sedangkan tinta gelap gagal pada kategori
+ * gelap (metal). Pilih foreground dengan rasio kontras tertinggi tanpa mengubah
+ * `WASTE_CATEGORIES` (AGENTS §10).
+ */
+function overlayTextClass(categoryColor?: string): string {
+  if (!categoryColor || !/^#[0-9a-f]{6}$/i.test(categoryColor)) return 'text-white';
+  const background = relativeLuminance(categoryColor);
+  const whiteRatio = contrastRatio(WHITE_LUMINANCE, background);
+  const inkRatio = contrastRatio(OVERLAY_INK_LUMINANCE, background);
+  return whiteRatio >= inkRatio ? 'text-white' : 'text-[#0B1220]';
+}
+
 /**
  * Viewport kamera konsol operator: satu layar penuh, overlay bbox, dan badge
  * tujuan aktuator. Sumber mengikuti state backend (simulasi/webcam/IP cam),
@@ -270,7 +304,10 @@ export function ConsoleCameraViewport({
             }}
           >
             <span
-              className="absolute -top-7 left-0 flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+              className={cn(
+                'absolute -top-7 left-0 flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-bold',
+                overlayTextClass(categoryMeta?.color ?? '#10b981')
+              )}
               style={{ backgroundColor: categoryMeta?.color ?? '#10b981' }}
             >
               <WasteIcon category={displayDetection.category} className="h-3 w-3" />
