@@ -156,7 +156,7 @@ export function LandingPage() {
               <span className="hidden h-[6px] w-[6px] rounded-full bg-[#F59E0B] lg:block" aria-hidden="true" />
               <span className="lg:hidden">Tahap pengembangan · data dashboard masih simulasi</span>
               <span className="hidden lg:inline">
-                Tahap pengembangan — data dashboard masih berasal dari simulasi.
+                Tahap pengembangan data dashboard masih berasal dari simulasi.
               </span>
             </p>
           </div>
@@ -288,7 +288,7 @@ export function LandingPage() {
             ))}
           </div>
 
-          <p className="text-[12px] text-[#6E7D93]">
+          <p className="text-[12px] text-[#75859C]">
             Status implementasi berbeda per komponen. Rincian kemampuan aktual ditampilkan pada dashboard,
             termasuk data yang belum tersedia.
           </p>
