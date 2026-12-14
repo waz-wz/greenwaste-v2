@@ -230,6 +230,105 @@ Aturan:
 
 ## 10. Konvensi Implementasi Proyek
 
+### 10.1 Arsitektur Final (Dua Backend, Satu Frontend)
+
+Repository memakai **dua backend terpisah** dengan batas tanggung jawab keras:
+
+| Backend | Path | Stack | Tanggung jawab |
+|---|---|---|---|
+| Zona 2 (TPA) | `greenwaste-api/` | Python 3.11 + FastAPI | Mesin sortir: state tong, aktuator, deteksi/ML, IP camera, simulasi, ulasan Zona 2. **Tidak berubah.** |
+| Zona 1 (Scholar) | `greenwaste-scholar/` | Go + `go.laravel.com` v0.3.0 (Laravel Go) | Landing, akun, stand setor, penimbangan, saldo pendidikan, voucher, kemitraan, KPI. **Tanpa model ML.** |
+
+Frontend tunggal: Next.js di `greenwaste-v2/`, melayani Zona 1 dan Zona 2.
+
+Aturan batas:
+
+- `greenwaste-scholar/` **tidak boleh** memuat model ML, inference, atau pengolahan gambar.
+- `greenwaste-scholar/` **tidak boleh** memanggil `greenwaste-api/` pada alur bisnis inti.
+  Verifikasi setoran dilakukan di dalam Scholar sendiri (lihat 10.4).
+- `greenwaste-api/` tidak boleh mengimpor atau bergantung pada `greenwaste-scholar/`.
+- Frontend wajib memakai service layer terpisah: `src/services/*` untuk Zona 2,
+  `src/services/scholarService.ts` untuk Zona 1. Jangan mencampur base URL dalam satu modul.
+
+### 10.2 Konvensi Backend Scholar (Laravel Go)
+
+- Bahasa: Go, modul `app`, framework `go.laravel.com` v0.3.0. Go toolchain ≥ 1.27.
+- Struktur wajib mengikuti kerangka Laravel Go: `handlers/`, `models/`, `services/`,
+  `database/migrations/`, `database/seeders/`, `routes/`, `bootstrap/app.go`.
+- Nama package/fungsi: `camelCase` untuk fungsi non-ekspor, `PascalCase` untuk tipe ekspor.
+  Satu handler per file aksi bila file melebihi ±200 baris.
+- Handler hanya **validasi input + otorisasi + delegasi** ke `services/`. Logic bisnis,
+  perhitungan saldo, dan transaksi DB berada di `services/`.
+- Validasi input memakai `r.Validate[T]` dengan struct ber-tag `json` dan method `Rules`.
+  Jangan parsing body manual.
+- Otorisasi memakai `auth.Ability`/policy di dekat model dan middleware role.
+  Jangan menulis cek role ad-hoc di dalam handler.
+- Error domain dikembalikan sebagai `web.Fail`/`web.Abort` dengan status HTTP benar
+  (`400/401/403/404/409/422/429`). Jangan mengembalikan `200` untuk kegagalan.
+- Model: `Password`, token, dan field rahasia lain wajib bertag `json:"-"`.
+- Database: **PostgreSQL**, driver `db/postgres`. Dilarang memakai SQLite untuk Scholar.
+- Setiap perubahan saldo wajib lewat satu service ledger, atomik dalam satu transaksi DB,
+  dan menghasilkan baris mutasi. Saldo tidak boleh negatif.
+- Migrasi bersifat aditif dan harus dapat dijalankan dari database kosong
+  (`laravel migrate:fresh --seed`).
+- Jangan menambah dependency Go di luar `go.laravel.com` dan modul turunannya tanpa
+  requirement dan persetujuan eksplisit manusia.
+- Setiap endpoint tulis wajib memiliki feature test.
+
+### 10.3 PostgreSQL Lokal (Podman)
+
+PostgreSQL untuk Scholar dijalankan **lokal via Podman**, bukan instalasi sistem:
+
+```bash
+podman run -d --name greenwaste-pg \
+  -e POSTGRES_USER=greenwaste -e POSTGRES_PASSWORD=greenwaste \
+  -e POSTGRES_DB=greenwaste_scholar -p 5432:5432 \
+  -v greenwaste-pg-data:/var/lib/postgresql/data \
+  docker.io/library/postgres:16
+```
+
+- `DATABASE_URL=postgres://greenwaste:greenwaste@127.0.0.1:5432/greenwaste_scholar`
+- Jangan menjalankan `sudo apt-get install postgresql`. Jangan memakai password produksi
+  di dev. Jangan commit `DATABASE_URL` berisi kredensial nyata.
+- Container hanya di-bind ke `127.0.0.1`.
+
+### 10.4 Verifikasi Setoran (Post-Weighing Social Video Verification)
+
+- Penimbangan dilakukan **real-time oleh `OPERATOR`** di stand. Berat, kategori, dan
+  nominal Rupiah dicatat saat itu; tidak ada antrean webhook dari Zona 2.
+- Setoran berstatus `PENDING_VIDEO` dan **belum dapat dicairkan**.
+- `CITIZEN` mengirim tautan video (TikTok / Instagram Reels / YouTube Shorts) sebagai
+  bukti. Tautan divalidasi ke domain platform yang diizinkan lalu disimpan di `video_proofs`.
+- Status berubah menjadi `VERIFIED` hanya setelah bukti diterima; `REJECTED` bila bukti
+  ditolak `ADMIN`. Ledger mengikuti transisi status ini.
+- Tidak ada ketergantungan jaringan ke `greenwaste-api` pada alur ini.
+
+### 10.5 Akun, Role, dan Verifikasi Email Institusi
+
+Role resmi: `CITIZEN`, `STUDENT`, `OPERATOR`, `PARTNER`, `ADMIN`.
+
+- `STUDENT` wajib mendaftar dengan email berdomain **`.ac.id`** atau **`.sch.id`** dan
+  wajib menyelesaikan **verifikasi OTP** sebelum akun aktif.
+- `CITIZEN` wajib menyertakan `student_email` berdomain `.ac.id`/`.sch.id` saat registrasi.
+  Setoran `CITIZEN` otomatis masuk ke ledger saldo `STUDENT` yang tertaut
+  (**Account Binding**). Binding berlaku setelah `STUDENT` menyetujui dari dashboard-nya.
+- `OPERATOR` = petugas POS timbangan stand. `PARTNER` = institusi (sekolah/kampus) yang
+  memvalidasi kode voucher. `ADMIN` = pengelola sistem.
+- Domain email divalidasi di server dengan pencocokan suffix yang aman (bukan `Contains`).
+- Dilarang mengizinkan pendaftaran `ADMIN`, `OPERATOR`, atau `PARTNER` dari endpoint publik;
+  akun internal dibuat oleh `ADMIN`.
+
+### 10.6 Terminologi Produk
+
+- Istilah resmi adalah **"Saldo Pendidikan"**. Istilah "UKT" hanya boleh muncul pada teks
+  copy publik yang dikutip langsung dari design brief.
+- Mata uang disimpan sebagai integer Rupiah (`int64`), bukan float. Format tampilan
+  memakai pemisah ribuan Indonesia (`Rp 1.250.000`).
+- Kategori sampah, satuan (`kg`/`liter`), harga, dan faktor emisi berasal dari database
+  (`waste_categories`, `system_settings`), bukan konstanta di handler atau komponen.
+
+### 10.7 Frontend (Next.js) — Zona 1 dan Zona 2
+
 - Next.js App Router + TypeScript strict; alias import `@/*` → `src/*`.
 - Komponen dan tipe: `PascalCase`; hook: `useXxx`; fungsi/variabel: `camelCase`;
   konstanta global: `SCREAMING_SNAKE_CASE`.
@@ -245,16 +344,35 @@ Aturan:
 
 ## 11. Quality Gate
 
-Executor dan QC wajib menjalankan gate yang relevan dari root repository:
+Executor dan QC wajib menjalankan gate yang relevan dari root repository.
+
+Frontend (`greenwaste-v2/`):
 
 ```bash
 npx tsc --noEmit
 npm run build
 ```
 
-Prasyarat: dependency harus terpasang (`npm ci`) sebelum menjalankan gate. Jika
-`node_modules/` belum ada atau gate tidak dapat dijalankan, laporkan sebagai blocker
-dengan output asli — jangan mengklaim PASS tanpa menjalankan gate.
+Backend Scholar (`greenwaste-scholar/`):
+
+```bash
+gofmt -l .
+go vet ./...
+go build ./...
+go test ./...
+```
+
+Backend Zona 2 (`greenwaste-api/`) bila tersentuh:
+
+```bash
+.venv/bin/python -m ruff check app tests scripts
+.venv/bin/python -m pytest -q
+```
+
+Prasyarat: dependency harus terpasang (`npm ci`, `go mod download`, venv) sebelum
+menjalankan gate. Prasyarat database Scholar: container Podman PostgreSQL aktif dan
+`DATABASE_URL` valid; bila belum, laporkan sebagai blocker dengan output asli — jangan
+mengklaim PASS tanpa menjalankan gate.
 
 Ketentuan tambahan:
 
@@ -273,6 +391,11 @@ Ketentuan tambahan:
 Semua role wajib menjaga:
 
 - Tidak ada secret, token, password, private key, atau kredensial di kode/log/test.
+- Token Scholar adalah opaque token acak yang **hanya disimpan sebagai hash** di database
+  dan dikirim/diterima lewat cookie `httpOnly; Secure; SameSite=Lax`. Jangan menyimpan
+  token di `localStorage`, `sessionStorage`, atau `NEXT_PUBLIC_*`.
+- Endpoint tulis lintas-origin wajib memeriksa origin yang diizinkan (CSRF) karena
+  autentikasi memakai cookie.
 - Tidak ada `eval`, shell execution, atau command construction dari input pengguna.
 - Tidak ada file `.env`, credential, runtime state, build output, atau `.work/` yang ter-track.
 - Resource browser seperti `MediaStream` dan timer harus dibersihkan saat unmount/restart.
